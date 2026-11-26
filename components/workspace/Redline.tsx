@@ -31,7 +31,13 @@ function unitInline(unit: Unit) {
   return (unit.node as HeadingNode | ParagraphNode).content;
 }
 
-export function Words({ ops }: { ops: WordOp[] }) {
+function ClaimText({ text }: { text: string }) {
+  return text.split(/(\[Verify claim(?: \d+)?\])/gi).map((part, index) =>
+    index % 2 ? <span key={index} className="rounded-sm bg-query-soft px-0.5 text-query">{part}</span> : part,
+  );
+}
+
+export function Words({ ops, showClaims }: { ops: WordOp[]; showClaims?: boolean }) {
   return (
     <>
       {ops.map((op, i) =>
@@ -39,7 +45,7 @@ export function Words({ ops }: { ops: WordOp[] }) {
           <Fragment key={i}>{op.text}</Fragment>
         ) : op.type === "insert" ? (
           <ins key={i} className="mark-add">
-            {op.text}
+            {showClaims ? <ClaimText text={op.text} /> : op.text}
           </ins>
         ) : (
           <del key={i} className="mark-del">
@@ -98,12 +104,18 @@ export function Redline({
           <div
             key={item.hunk.id}
             id={`hunk-${item.hunk.id}`}
-            className="rl-hunk"
+            className="rl-hunk cursor-pointer"
             data-focused={focusedId === item.hunk.id ? "true" : undefined}
             data-reviewed={reviewed.has(item.hunk.id) ? "true" : undefined}
             onClick={() => onFocus(item.hunk.id)}
             role="button"
-            tabIndex={-1}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onFocus(item.hunk.id);
+              }
+            }}
             aria-label="Show this change"
           >
             <HunkLines hunk={item.hunk} />
@@ -120,7 +132,7 @@ export function Slug({ hunk, clamp }: { hunk: Hunk; clamp?: boolean }) {
   if (hunk.kind === "modified" && hunk.words) {
     return (
       <p className={cls}>
-        <Words ops={hunk.words} />
+        <Words ops={hunk.words} showClaims />
       </p>
     );
   }
@@ -133,7 +145,7 @@ export function Slug({ hunk, clamp }: { hunk: Hunk; clamp?: boolean }) {
       ))}
       {hunk.after.map((u, i) => (
         <p key={`a${i}`} className={cls}>
-          <ins className="mark-add">{u.text}</ins>
+          <ins className="mark-add"><ClaimText text={u.text} /></ins>
         </p>
       ))}
     </div>

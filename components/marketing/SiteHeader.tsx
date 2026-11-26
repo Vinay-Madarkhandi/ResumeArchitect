@@ -13,20 +13,20 @@ export const SECTION_LINKS = [
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ground/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-8">
         <Logo />
-        <nav aria-label="Page sections" className="ml-6 hidden items-center gap-1 md:flex">
+        <nav aria-label="Page sections" className="ml-4 hidden items-center gap-1 md:flex">
           {SECTION_LINKS.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="rounded-md px-2.5 py-1.5 text-body text-ink-3 transition-colors duration-150 hover:text-ink"
+              className="cursor-pointer rounded-md px-2.5 py-1.5 text-body text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink"
             >
               {l.label}
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
           <ThemeToggle />
           <Link href="/sign-in" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             Sign in

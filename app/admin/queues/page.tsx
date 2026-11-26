@@ -22,10 +22,13 @@ export default async function QueuesPage() {
               {(!jobs || jobs.length === 0) && <EmptyRow columns={4}>{jobs ? "No failed jobs." : "Failed jobs unavailable."}</EmptyRow>}
               {jobs?.map((job) => (
                 <tr key={job.id}>
-                  <td><div className="font-medium">{job.name}</div><div className="max-w-56 wrap-anywhere text-small text-ink-3">{job.id}</div></td>
-                  <td className="whitespace-nowrap">{dateTime(job.finishedOn)}</td>
-                  <td className="max-w-md whitespace-pre-wrap wrap-anywhere">{job.reason}</td>
-                  <td><div className="flex gap-2">
+                  <td>
+                    <div className="font-medium text-ink">{job.name}</div>
+                    <div className="mt-0.5 max-w-56 font-mono text-label text-ink-3 wrap-anywhere tabular">{job.id}</div>
+                  </td>
+                  <td className="whitespace-nowrap font-mono text-small text-ink-2 tabular">{dateTime(job.finishedOn)}</td>
+                  <td className="max-w-md whitespace-pre-wrap text-small text-ink-2 wrap-anywhere">{job.reason}</td>
+                  <td><div className="flex flex-wrap gap-2">
                     <ActionForm action={updateJob} fields={{ queue: name, id: job.id, command: "retry" }} label="Retry" />
                     <ActionForm action={updateJob} fields={{ queue: name, id: job.id, command: "remove" }} label="Remove"
                       variant="danger" confirmation="Permanently remove this failed job from the queue." />

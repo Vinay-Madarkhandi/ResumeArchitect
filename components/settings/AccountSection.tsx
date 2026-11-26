@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { Download } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -15,7 +16,7 @@ function Section({ title, description, children }: { title: string; description?
     <section className="grid gap-4 border-t border-line py-8 md:grid-cols-[16rem_1fr] md:gap-10">
       <div>
         <h2 className="text-lead font-semibold text-ink">{title}</h2>
-        {description && <p className="mt-1 text-small text-ink-3">{description}</p>}
+        {description && <p className="mt-1 text-small leading-relaxed text-ink-3">{description}</p>}
       </div>
       <div>{children}</div>
     </section>
@@ -100,7 +101,7 @@ export function AccountSection({ email, twoFactor }: { email: string; twoFactor:
   return (
     <>
       <Section title="Appearance" description="Dark is easier on the eyes at night; light suits bright rooms.">
-        <ThemeToggle withLabel className="border border-line-strong px-3" />
+        <ThemeToggle withLabel className="border border-line-strong bg-panel px-3 shadow-card" />
       </Section>
       <Section title="Account" description={email}>
         <div className="space-y-6">
@@ -118,7 +119,7 @@ export function AccountSection({ email, twoFactor }: { email: string; twoFactor:
             </Field>
             <Credentials twoFactor={twoFactor} />
           </SettingsForm>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 pt-1">
             <Button variant="ghost" disabled={leaving} onClick={() => leave(false)}>Sign out</Button>
             <Button disabled={leaving} onClick={() => leave(true)}>Sign out everywhere</Button>
           </div>
@@ -127,8 +128,10 @@ export function AccountSection({ email, twoFactor }: { email: string; twoFactor:
       <Section title="Two-factor authentication" description={twoFactor ? "Enabled" : "Protect sign-in with an authenticator app."}>
         <TwoFactor enabled={twoFactor} />
       </Section>
-      <Section title="Your data">
-        <a href="/api/account/export" className="text-small text-brass hover:underline">Download my data</a>
+      <Section title="Your data" description="Export a copy of your resumes, scans, and tracker entries.">
+        <a href="/api/account/export" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+          <Download aria-hidden="true" /> Download my data
+        </a>
       </Section>
       <Section title="Delete data" description="Removes every resume, application, and your Gemini key. Your login stays.">
         <DeleteAll />
@@ -156,9 +159,9 @@ function TwoFactor({ enabled }: { enabled: boolean }) {
   const [codes, setCodes] = useState<string[]>();
   if (codes) {
     return (
-      <div>
-        <p className="text-body">Save these recovery codes somewhere safe. Each works once.</p>
-        <ul className="my-3 grid gap-1 font-mono text-small sm:grid-cols-2">
+      <div className="max-w-md">
+        <p className="text-body text-ink">Save these recovery codes somewhere safe. Each works once.</p>
+        <ul className="my-3 grid gap-1.5 rounded-lg border border-line bg-sunken p-3.5 font-mono text-small text-ink tabular sm:grid-cols-2">
           {codes.map((code) => <li key={code}>{code}</li>)}
         </ul>
         <Button onClick={() => { setCodes(undefined); setSecret(undefined); router.refresh(); }}>Done</Button>
@@ -178,9 +181,9 @@ function TwoFactor({ enabled }: { enabled: boolean }) {
   }
   if (secret) {
     return (
-      <div>
-        <p className="mb-3 text-small">Add a time-based account to your authenticator with this setup key.</p>
-        <code className="mb-4 block break-all font-mono text-body">{secret}</code>
+      <div className="max-w-md">
+        <p className="mb-3 text-small text-ink-2">Add a time-based account to your authenticator with this setup key.</p>
+        <code className="mb-4 block break-all rounded-md border border-line bg-sunken px-3 py-2 font-mono text-body text-ink">{secret}</code>
         <SettingsForm label="Enable two-factor authentication" success="Two-factor authentication enabled." submit={async (form) => {
           const result = await enableTwoFactor(inputValue(form, "code"));
           if (result.codes) setCodes(result.codes);

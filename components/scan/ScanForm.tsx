@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,7 +15,7 @@ import {
   Globe,
   Link2,
   Cpu,
-  UploadCloud,
+  Upload,
   X,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -54,11 +54,11 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="sr-only">{legend}</legend>
-      <div className="inline-flex w-full flex-wrap gap-1 rounded-lg border border-line bg-sunken p-1 sm:w-fit">
+      <div className="flex flex-wrap gap-1 rounded-lg border border-line bg-sunken p-1">
         {options.map((o) => (
-          <label key={o.value} className="relative flex-1 sm:flex-initial">
+          <label key={o.value} className="relative flex-auto">
             <input
               type="radio"
               name={name}
@@ -70,9 +70,9 @@ function Segmented<T extends string>({
             />
             <span
               className={cn(
-                "flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-small font-medium text-ink-3 transition-all hover:text-ink",
-                "peer-checked:bg-raised peer-checked:text-ink peer-checked:shadow-xs",
-                "peer-focus-visible:outline-2 peer-focus-visible:outline-brass peer-disabled:cursor-default peer-disabled:opacity-40",
+                "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-small font-medium text-ink-2 transition-[background-color,border-color,color] duration-150 peer-hover:text-ink sm:min-h-9",
+                "peer-checked:border-line-strong peer-checked:bg-raised peer-checked:text-ink",
+                "peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--focus)] peer-disabled:cursor-default peer-disabled:opacity-40",
               )}
             >
               {o.icon}
@@ -87,13 +87,11 @@ function Segmented<T extends string>({
 
 function Panel({
   title,
-  subtitle,
   icon,
   id,
   children,
 }: {
   title: string;
-  subtitle?: string;
   icon: React.ReactNode;
   id: string;
   children: ReactNode;
@@ -101,19 +99,12 @@ function Panel({
   return (
     <section
       aria-labelledby={id}
-      className="flex min-w-0 flex-col gap-5 rounded-xl border border-line bg-panel/75 p-5 shadow-xs backdrop-blur-xs sm:p-6"
+      className="surface-card flex min-w-0 flex-col gap-5 p-4 sm:p-6"
     >
-      <div className="flex items-center gap-3 border-b border-line pb-3.5">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brass/10 text-brass">
-          {icon}
-        </div>
-        <div>
-          <h2 id={id} className="text-lead font-semibold text-ink">
-            {title}
-          </h2>
-          {subtitle && <p className="text-small text-ink-3">{subtitle}</p>}
-        </div>
-      </div>
+      <h2 id={id} className="flex items-center gap-2.5 border-b border-line pb-3 text-title font-semibold tracking-[-0.015em] text-ink">
+        {icon}
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -133,6 +124,7 @@ export function ScanForm({
   initialResumeId: string | null;
 }) {
   const router = useRouter();
+  const fileId = useId();
   const [resumeSource, setResumeSource] = useState<ResumeSource>(resumes.length ? "saved" : "upload");
   const [resumeId, setResumeId] = useState(resumes.find((r) => r.id === initialResumeId)?.id ?? resumes[0]?.id ?? "");
   const [file, setFile] = useState<File | null>(null);
@@ -159,7 +151,7 @@ export function ScanForm({
   const needsRead = jobSource !== "saved" || !selectedJob?.hasFacts;
 
   async function importFromLink() {
-    if (!jobUrl.trim()) return;
+    if (!jobUrl.trim() || importing) return;
     setImporting(true);
     setImportError(null);
     const res = await fetch("/api/job-import", {
@@ -208,20 +200,19 @@ export function ScanForm({
 
   const resumeReady =
     resumeSource === "saved" ? !!resumeId : resumeSource === "upload" ? !!file : resumeText.trim().length >= 80;
-  const jobReady = jobSource === "saved" ? !!jobId : jobText.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
+  const jobReady = jobSource === "saved" ? !!jobId : jobText.trim().length >= MIN_JOB_DESCRIPTION_LENGTH
+    && (jobSource === "paste" || !!imported);
 
   const jobLength = jobText.trim().length;
   const jobValid = jobLength >= MIN_JOB_DESCRIPTION_LENGTH;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Your Resume Panel */}
+    <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Panel
           id="scan-resume"
-          title="Your resume"
-          subtitle="Choose an existing master or upload an A4 document"
-          icon={<FileText className="size-5" />}
+          title="Resume source"
+          icon={<FileText className="size-4 text-ink-3" aria-hidden="true" />}
         >
           <Segmented
             name="resume-source"
@@ -232,18 +223,18 @@ export function ScanForm({
               {
                 value: "saved",
                 label: "Saved resume",
-                icon: <BookmarkCheck className="size-3.5" />,
+                icon: <BookmarkCheck className="size-3.5 shrink-0" aria-hidden="true" />,
                 disabled: resumes.length === 0,
               },
-              { value: "upload", label: "Upload file", icon: <UploadCloud className="size-3.5" /> },
-              { value: "paste", label: "Paste text", icon: <FileCode className="size-3.5" /> },
+              { value: "upload", label: "Upload file", icon: <Upload className="size-3.5 shrink-0" aria-hidden="true" /> },
+              { value: "paste", label: "Paste text", icon: <FileCode className="size-3.5 shrink-0" aria-hidden="true" /> },
             ]}
           />
 
           {resumeSource === "saved" && (
-            <Field label="Saved resume" hint="Select the master or tailored version to test against the ATS parser.">
+            <Field label="Saved resume" hint="Choose your master resume or a tailored version.">
               {(p) => (
-                <Select {...p} value={resumeId} onChange={(e) => setResumeId(e.target.value)}>
+                <Select {...p} className="min-h-11 sm:min-h-9" value={resumeId} onChange={(e) => setResumeId(e.target.value)}>
                   {resumes.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.label}
@@ -255,72 +246,55 @@ export function ScanForm({
           )}
 
           {resumeSource === "upload" && (
-            <div className="flex flex-col gap-2">
-              <label className="text-small font-medium text-ink-2">Resume file</label>
-              {!file ? (
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
+            <div className="grid gap-2">
+              <label htmlFor={fileId} className="w-fit cursor-pointer text-small font-medium text-ink-2">Resume file</label>
+              <div
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setIsDragging(false);
+                  const dropped = event.dataTransfer.files[0];
+                  if (dropped) setFile(dropped);
+                }}
+                className={cn(
+                  "relative grid min-h-36 place-content-center gap-2 rounded-lg border border-dashed p-4 text-center transition-[background-color,border-color] duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]",
+                  isDragging ? "border-brass bg-brass-soft" : "border-line-strong bg-sunken hover:border-ink-3 hover:bg-hover",
+                )}
+              >
+                <input
+                  id={fileId}
+                  type="file"
+                  accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  aria-describedby={`${fileId}-hint`}
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
+                  onChange={(event) => {
+                    const selected = event.currentTarget.files?.[0];
+                    if (selected) setFile(selected);
+                    event.currentTarget.value = "";
                   }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const dropped = e.dataTransfer.files?.[0];
-                    if (dropped) setFile(dropped);
-                  }}
-                  className={cn(
-                    "relative flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed p-6 text-center transition-all",
-                    isDragging
-                      ? "border-brass bg-brass/10"
-                      : "border-line-strong bg-sunken/60 hover:border-ink-3 hover:bg-sunken",
-                  )}
-                >
-                  <input
-                    type="file"
-                    accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    className="absolute inset-0 cursor-pointer opacity-0"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  />
-                  <div className="flex size-10 items-center justify-center rounded-full bg-raised text-brass shadow-xs">
-                    <UploadCloud className="size-5" />
-                  </div>
-                  <div>
-                    <p className="text-small font-medium text-ink">
-                      Drag & drop your resume, or <span className="text-brass underline">browse files</span>
-                    </p>
-                    <p className="mt-1 text-label text-ink-3">
-                      Supports PDF, Word (.docx), or plain text (up to 8 MB)
+                />
+                <Upload className="mx-auto size-5 text-brass" aria-hidden="true" />
+                <p className="text-small text-ink">
+                  Drop a resume here or <span className="font-medium text-brass underline">browse files</span>
+                </p>
+                <p id={`${fileId}-hint`} className="text-label text-ink-3">PDF, DOCX, or TXT · up to 8 MB</p>
+              </div>
+              {file && (
+                <div className="flex min-w-0 items-center gap-3 rounded-lg border border-line bg-raised px-3 py-2">
+                  <FileCheck className="size-5 shrink-0 text-add" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="break-all text-small font-medium text-ink">{file.name}</p>
+                    <p className="text-label text-ink-3">
+                      <span className="font-mono tabular">{(file.size / 1024).toFixed(1)} KB</span> · Ready to scan
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="rounded bg-raised px-2 py-0.5 text-label font-mono text-ink-3">.PDF</span>
-                    <span className="rounded bg-raised px-2 py-0.5 text-label font-mono text-ink-3">.DOCX</span>
-                    <span className="rounded bg-raised px-2 py-0.5 text-label font-mono text-ink-3">.TXT</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between rounded-xl border border-line bg-raised p-4 shadow-xs">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-                      <FileCheck className="size-5" />
-                    </div>
-                    <div>
-                      <p className="text-small font-medium text-ink">{file.name}</p>
-                      <p className="text-label text-ink-3">
-                        {(file.size / 1024).toFixed(1)} KB · Ready to scan
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setFile(null)}
-                    className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-hover hover:text-ink"
-                    title="Remove selected file"
-                  >
-                    <X className="size-4" />
-                  </button>
+                  <Button variant="ghost" size="icon" className="size-11 sm:size-9" aria-label="Remove selected file" onClick={() => setFile(null)}>
+                    <X aria-hidden="true" />
+                  </Button>
                 </div>
               )}
             </div>
@@ -334,7 +308,7 @@ export function ScanForm({
                   value={resumeText}
                   onChange={(e) => setResumeText(e.target.value)}
                   maxLength={40_000}
-                  placeholder="Paste your whole resume: contact details, experience, education, skills, projects…"
+                  placeholder="Paste your resume here…"
                   className="min-h-[16rem] font-sans text-small"
                 />
               )}
@@ -342,12 +316,10 @@ export function ScanForm({
           )}
         </Panel>
 
-        {/* The Job Panel */}
         <Panel
           id="scan-job"
-          title="The job"
-          subtitle="Target position requirements and role description"
-          icon={<Briefcase className="size-5" />}
+          title="Job source"
+          icon={<Briefcase className="size-4 text-ink-3" aria-hidden="true" />}
         >
           <Segmented
             name="job-source"
@@ -355,20 +327,20 @@ export function ScanForm({
             value={jobSource}
             onChange={setJobSource}
             options={[
-              { value: "paste", label: "Paste posting", icon: <FileCode className="size-3.5" /> },
+              { value: "paste", label: "Paste posting", icon: <FileCode className="size-3.5 shrink-0" aria-hidden="true" /> },
               {
                 value: "saved",
                 label: "Saved job",
-                icon: <BookmarkCheck className="size-3.5" />,
+                icon: <BookmarkCheck className="size-3.5 shrink-0" aria-hidden="true" />,
                 disabled: jobs.length === 0,
               },
-              { value: "link", label: "From a link", icon: <Globe className="size-3.5" /> },
+              { value: "link", label: "From a link", icon: <Globe className="size-3.5 shrink-0" aria-hidden="true" /> },
             ]}
           />
 
           {jobSource === "saved" && (
             <Field
-              label="Saved job"
+              label="Job"
               hint={
                 selectedJob?.hasFacts
                   ? "Already analyzed. Scanning is instant without additional AI calls."
@@ -376,7 +348,7 @@ export function ScanForm({
               }
             >
               {(p) => (
-                <Select {...p} value={jobId} onChange={(e) => setJobId(e.target.value)}>
+                <Select {...p} className="min-h-11 sm:min-h-9" value={jobId} onChange={(e) => setJobId(e.target.value)}>
                   {jobs.map((j) => (
                     <option key={j.id} value={j.id}>
                       {j.label}
@@ -388,35 +360,35 @@ export function ScanForm({
           )}
 
           {jobSource === "link" && (
-            <div className="flex flex-col gap-2">
-              <label htmlFor="scan-job-url" className="text-small font-medium text-ink-2">
-                Posting link
-              </label>
-              <div className="flex gap-2">
-                <Input
-                  id="scan-job-url"
-                  type="url"
-                  inputMode="url"
-                  value={jobUrl}
-                  placeholder="https://jobs.example.com/senior-engineer"
-                  onChange={(e) => setJobUrl(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void importFromLink();
-                    }
-                  }}
-                />
-                <Button onClick={() => void importFromLink()} loading={importing} disabled={!jobUrl.trim()}>
-                  <Link2 aria-hidden /> Import
-                </Button>
-              </div>
-              {importError && (
-                <p role="alert" className="text-small text-danger">
-                  {importError}
-                </p>
+            <Field label="Posting link" error={importError}>
+              {(props) => (
+                <div className="flex items-stretch gap-2">
+                  <Input
+                    {...props}
+                    type="url"
+                    inputMode="url"
+                    value={jobUrl}
+                    placeholder="https://example.com/jobs/role"
+                    disabled={importing}
+                    className="h-11 min-w-0 sm:h-9.5"
+                    onChange={(event) => {
+                      setJobUrl(event.target.value);
+                      setImported(null);
+                      setImportError(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void importFromLink();
+                      }
+                    }}
+                  />
+                  <Button className="h-auto" onClick={() => void importFromLink()} loading={importing} disabled={!jobUrl.trim()}>
+                    <Link2 aria-hidden="true" /> Import
+                  </Button>
+                </div>
               )}
-            </div>
+            </Field>
           )}
 
           {jobSource === "link" && imported?.ats && <AtsNote ats={imported.ats} />}
@@ -425,39 +397,33 @@ export function ScanForm({
           )}
 
           {(jobSource === "paste" || (jobSource === "link" && imported)) && (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <label className="text-small font-medium text-ink-2">Job description text</label>
-                <div className="flex items-center gap-2">
-                  {jobLength > 0 && (
-                    <span
-                      className={cn(
-                        "flex items-center gap-1 text-label font-medium",
-                        jobValid ? "text-emerald-400" : "text-brass",
-                      )}
-                    >
-                      {jobValid ? <CheckCircle2 className="size-3.5" /> : null}
-                      <span>{jobValid ? "Optimal length" : "Needs 150+ chars"}</span>
-                    </span>
-                  )}
-                  <span className="font-mono text-label tabular text-ink-3">
-                    {jobLength.toLocaleString()} / {MAX_JOB_DESCRIPTION_LENGTH.toLocaleString()}
+            <Field
+              label="Job post"
+              hint={
+                <span className="flex flex-wrap justify-between gap-x-3">
+                  <span className={cn("inline-flex items-center gap-1", jobValid && "text-add")}>
+                    {jobValid && <CheckCircle2 className="size-3.5" aria-hidden="true" />}
+                    {jobValid ? "Ready to scan" : `Minimum ${MIN_JOB_DESCRIPTION_LENGTH} characters`}
                   </span>
-                </div>
-              </div>
-              <Textarea
-                value={jobText}
-                onChange={(e) => setJobText(e.target.value)}
-                maxLength={MAX_JOB_DESCRIPTION_LENGTH}
-                placeholder="Paste the full job post: responsibilities, required qualifications, tech stack, and nice-to-haves…"
-                className="min-h-[16rem] font-sans text-small leading-relaxed"
-              />
-            </div>
+                  <span className="font-mono tabular">{jobLength.toLocaleString()} / {MAX_JOB_DESCRIPTION_LENGTH.toLocaleString()}</span>
+                </span>
+              }
+            >
+              {(props) => (
+                <Textarea
+                  {...props}
+                  value={jobText}
+                  onChange={(event) => setJobText(event.target.value)}
+                  maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+                  placeholder="Paste the full job post, including responsibilities and qualifications…"
+                  className="min-h-64"
+                />
+              )}
+            </Field>
           )}
         </Panel>
       </div>
 
-      {/* Error Callout */}
       {error && (
         <div
           role="alert"
@@ -473,16 +439,15 @@ export function ScanForm({
         </div>
       )}
 
-      {/* Submission Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-panel/50 p-4">
-        <div className="flex items-center gap-2 text-small text-ink-3">
-          <Cpu className="size-4 text-brass" />
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 p-4">
+        <div className="flex min-w-0 flex-1 basis-64 items-start gap-2 text-small text-ink-2">
+          <Cpu className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden="true" />
           <span>
             {needsRead && !hasKey
               ? "Reading a new job needs your Gemini key in Settings. Existing jobs scan instantly."
               : needsRead
-              ? "Gemini extracts job requirements once. ATS match scoring is private and calculated locally."
-              : "Scored locally against ATS parsing algorithms in milliseconds."}
+              ? "Gemini reads the job requirements once. Your resume match is scored locally."
+              : "This job was already analyzed. Your resume match is scored locally."}
           </span>
         </div>
         <Button
@@ -490,10 +455,10 @@ export function ScanForm({
           variant="primary"
           size="lg"
           loading={pending}
-          disabled={!resumeReady || !jobReady}
-          className="gap-2 px-6 shadow-md"
+          disabled={!resumeReady || !jobReady || (jobSource === "link" && importing)}
+          className="w-full px-6 sm:w-auto"
         >
-          <span>Scan Resume</span>
+          Scan
           <ArrowRight className="size-4" aria-hidden />
         </Button>
       </div>

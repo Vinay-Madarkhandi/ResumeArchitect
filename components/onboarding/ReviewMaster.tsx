@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Info, LayoutTemplate } from "lucide-react";
 import type { Editor } from "@tiptap/react";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
@@ -51,9 +52,9 @@ export function ReviewMaster({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0">
-        <div className="sticky top-0 z-10 -mx-1 mb-4 bg-ground/90 px-1 py-2 backdrop-blur">
+        <div className="sticky top-14 z-10 -mx-1 mb-4 bg-ground/90 px-1 py-2 backdrop-blur-md">
           <FormatBar
             editor={editor}
             template={template}
@@ -61,30 +62,33 @@ export function ReviewMaster({
             onOpenGallery={() => setGalleryOpen(true)}
           />
         </div>
-        <Paper template={template}>
-          <PaperEditor initialContent={initialContent} onChange={setDoc} onReady={setEditor} />
-        </Paper>
+        <div className="paper-desk overflow-x-auto rounded-xl border border-line p-4 sm:p-6">
+          <Paper template={template}>
+            <PaperEditor initialContent={initialContent} onChange={setDoc} onReady={setEditor} />
+          </Paper>
+        </div>
       </div>
-      <aside className="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
-        <div>
-          <h1 className="text-title font-semibold">Check it over</h1>
-          <p className="mt-2 text-small text-ink-2">
+
+      <aside className="surface-card flex flex-col gap-5 p-5 lg:sticky lg:top-20 lg:self-start">
+        <div className="border-b border-line pb-4">
+          <p className="font-mono text-label font-medium uppercase tracking-widest text-brass">Step 03 · Proof</p>
+          <h1 className="mt-1 text-title font-semibold tracking-[-0.015em] text-ink">Check it over</h1>
+          <p className="mt-2 text-small leading-relaxed text-ink-2">
             {usedAi
               ? "Gemini rebuilt the structure from your file. Fix anything it misread directly on the page."
               : "We pulled the text and sections from your file. Fix anything that came through wrong directly on the page."}
           </p>
         </div>
 
-        {/* Template Selector Section */}
-        <div className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-3.5 shadow-xs">
-          <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-small font-semibold text-ink">Design Template</span>
             <button
               type="button"
               onClick={() => setGalleryOpen(true)}
-              className="flex items-center gap-1 text-label font-medium text-brass hover:underline cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1 text-label font-medium text-brass hover:underline"
             >
-              <LayoutTemplate className="size-3.5" /> Full gallery
+              <LayoutTemplate className="size-3.5" aria-hidden="true" /> Full gallery
             </button>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -96,27 +100,23 @@ export function ReviewMaster({
                   type="button"
                   onClick={() => setTemplate(t.id)}
                   className={cn(
-                    "flex items-center justify-between rounded-md border p-2 text-left transition-all cursor-pointer",
+                    "flex cursor-pointer items-center justify-between rounded-md border p-2.5 text-left transition-[border-color,background-color] duration-150",
                     isSelected
-                      ? "border-brass bg-brass/10 ring-1 ring-brass"
-                      : "border-line bg-panel/50 hover:border-line-strong hover:bg-hover",
+                      ? "border-brass bg-brass-soft"
+                      : "border-line bg-sunken/50 hover:border-line-strong hover:bg-hover",
                   )}
                 >
                   <div className="min-w-0 pr-2">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-small font-medium text-ink">{t.label}</span>
-                      <span className="rounded bg-line/80 px-1.5 py-0.2 text-[10px] font-mono text-ink-3 uppercase">
+                      <span className="rounded-sm border border-line bg-panel px-1.5 py-px font-mono text-[10px] uppercase text-ink-3">
                         {t.body}
                       </span>
-                      {t.id === initialTemplate && (
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-medium text-emerald-500">
-                          Detected
-                        </span>
-                      )}
+                      {t.id === initialTemplate && <Badge tone="add">Detected</Badge>}
                     </div>
-                    <p className="truncate text-label text-ink-3 mt-0.5">{t.description}</p>
+                    <p className="mt-0.5 truncate text-label text-ink-3">{t.description}</p>
                   </div>
-                  {isSelected && <Check className="size-4 shrink-0 text-brass" />}
+                  {isSelected && <Check className="size-4 shrink-0 text-brass" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -140,10 +140,15 @@ export function ReviewMaster({
           </DialogContent>
         </Dialog>
 
-        <ul className="flex flex-col gap-2 text-small text-ink-2">
-          {["Your name is the first, largest line", "Sections use headings (Experience, Skills…)", "Achievements are bullet points"].map((t) => (
+        <ul className="flex flex-col gap-2 border-t border-line pt-4 text-small text-ink-2">
+          {[
+            "Your name is the first, largest line",
+            "Sections use headings (Experience, Skills…)",
+            "Achievements are bullet points",
+          ].map((t) => (
             <li key={t} className="flex gap-2">
-              <Check className="mt-0.5 size-3.5 shrink-0 text-brass" aria-hidden /> {t}
+              <Check className="mt-0.5 size-3.5 shrink-0 text-brass" aria-hidden="true" />
+              <span>{t}</span>
             </li>
           ))}
         </ul>
@@ -155,8 +160,9 @@ export function ReviewMaster({
         <Button variant="primary" size="lg" loading={pending} onClick={confirm}>
           Save as my master resume
         </Button>
-        <p className="flex gap-2 text-label text-ink-3">
-          <Info className="mt-px size-3.5 shrink-0" aria-hidden /> Next you’ll scan it against a job. You can edit your master anytime from Resumes.
+        <p className="flex gap-2 text-label leading-relaxed text-ink-3">
+          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> Next you&rsquo;ll scan it against a job. You
+          can edit your master anytime from Resumes.
         </p>
       </aside>
     </div>

@@ -19,7 +19,7 @@ export function JobPostPanel({ text, summary, report }: { text: string | null; s
     <div className="flex flex-col gap-5">
       <div>
         <p className="text-small text-ink-2">{summary}</p>
-        <div className="mt-3 flex flex-wrap gap-3 text-label text-ink-3">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-3 text-label text-ink-2">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full bg-add" aria-hidden /> In your resume
           </span>
@@ -36,7 +36,7 @@ export function JobPostPanel({ text, summary, report }: { text: string | null; s
             {missing.map((s) => (
               <li
                 key={s.term}
-                className="rounded-sm border border-dashed border-del/60 px-1.5 py-px text-label text-ink-2"
+                className="rounded-sm border border-dashed border-del/60 bg-del-soft px-2 py-1 text-label text-ink-2"
                 title={`${IMPORTANCE[s.importance]} importance`}
               >
                 {s.term}
@@ -51,17 +51,17 @@ export function JobPostPanel({ text, summary, report }: { text: string | null; s
       {text ? (
         <div>
           <h3 className="text-small font-medium text-ink-2">The posting</h3>
-          <div className="mt-2 max-h-[60vh] overflow-y-auto whitespace-pre-wrap rounded-md border border-line bg-sunken p-3 text-small leading-relaxed text-ink-2">
+          <div className="mt-2 max-h-[60vh] overflow-auto whitespace-pre-wrap rounded-md border border-line bg-sunken p-3 text-small leading-relaxed text-ink-2">
             {segments.map((s, i) =>
               s.skill ? (
                 <mark
                   key={i}
                   title={`${s.skill.term} · ${IMPORTANCE[s.skill.importance].toLowerCase()} importance · ${s.skill.status === "missing" ? "not shown yet" : "in your resume"}`}
                   className={cn(
-                    "rounded-[2px] bg-transparent px-0.5 text-ink",
+                    "rounded-[2px] px-0.5 text-ink",
                     s.skill.status === "missing"
-                      ? "underline decoration-del decoration-dashed decoration-2 underline-offset-[3px]"
-                      : "underline decoration-add decoration-2 underline-offset-[3px]",
+                      ? "bg-del-soft underline decoration-del decoration-dashed decoration-2 underline-offset-[3px]"
+                      : "bg-add-soft underline decoration-add decoration-2 underline-offset-[3px]",
                     s.skill.importance === "high" && "font-medium",
                   )}
                 >

@@ -29,13 +29,25 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <>
-      <AuthHeading title="Choose a new password" />
+      <AuthHeading title="Choose a new password">Set a strong password of at least 10 characters.</AuthHeading>
       <form onSubmit={submit} className="flex flex-col gap-4" data-hydrated={hydrated || undefined}>
         <Field label="New password" hint="At least 10 characters.">
-          {(p) => <Input {...p} type="password" autoComplete="new-password" minLength={10} required value={password} onChange={(e) => setPassword(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              type="password"
+              autoComplete="new-password"
+              minLength={10}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
         </Field>
         <FormError>{error}</FormError>
-        <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">Update password</Button>
+        <Button type="submit" variant="primary" size="lg" loading={pending} className="mt-1 w-full">
+          Update password
+        </Button>
       </form>
     </>
   );

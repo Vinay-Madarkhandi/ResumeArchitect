@@ -13,7 +13,7 @@ export function MenuContent({ className, align = "end", ...props }: ComponentPro
       <M.Content
         align={align}
         sideOffset={6}
-        className={cn("z-50 min-w-48 rounded-md border border-line bg-raised p-1 shadow-pop", className)}
+        className={cn("z-50 min-w-52 rounded-lg border border-line-strong bg-raised p-1.5 shadow-pop", className)}
         {...props}
       />
     </M.Portal>
@@ -24,7 +24,7 @@ export function MenuItem({ className, danger, ...props }: ComponentProps<typeof 
   return (
     <M.Item
       className={cn(
-        "flex cursor-default select-none items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-body text-ink outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-hover [&_svg]:size-4 [&_svg]:text-ink-3",
+        "flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-2 text-body text-ink outline-none transition-colors duration-100 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45 data-[highlighted]:bg-hover [&_svg]:size-4 [&_svg]:text-ink-3",
         danger && "text-danger [&_svg]:text-danger",
         className,
       )}

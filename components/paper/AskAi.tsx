@@ -102,12 +102,14 @@ export function AskAi({ editor, resumeId }: { editor: Editor; resumeId: string }
     <BubbleMenu
       editor={editor}
       updateDelay={0}
-      options={{ placement: "bottom-start", offset: 8 }}
+      className="z-40"
+      appendTo={() => document.body}
+      options={{ strategy: "fixed", placement: "bottom-start", offset: 8, flip: true, shift: { padding: 12 } }}
       shouldShow={({ editor: ed, from, to }) =>
         !!captured || (from !== to && ed.isEditable && ed.state.doc.textBetween(from, to).trim().length > 0)
       }
     >
-      <div className="w-[22rem] rounded-lg border border-line bg-raised p-3 font-sans text-ink shadow-pop" role="dialog" aria-label="Ask AI">
+      <div className="surface-elevated w-[22rem] max-w-[calc(100vw-1.5rem)] p-3 font-sans text-ink wrap-anywhere [&_button]:min-h-11 lg:[&_button]:min-h-9" role="dialog" aria-label="Ask AI">
         {state === "preview" && preview ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5 rounded-md bg-sunken p-2.5 text-small leading-relaxed">
@@ -147,7 +149,7 @@ export function AskAi({ editor, resumeId }: { editor: Editor; resumeId: string }
               onKeyDown={(e) => e.key === "Escape" && close()}
               placeholder="e.g. Emphasize the cost savings"
               disabled={state === "loading"}
-              className="h-9 w-full rounded-md border border-line-strong bg-sunken px-3 text-body text-ink placeholder:text-ink-3 focus:border-brass focus:outline-none"
+              className="h-11 w-full lg:h-9 rounded-md border border-line-strong bg-sunken px-3 text-body text-ink placeholder:text-ink-3 focus:border-brass focus-visible:outline-2"
             />
             <div className="flex flex-wrap gap-1.5">
               {QUICK.map((q) => (
@@ -156,7 +158,7 @@ export function AskAi({ editor, resumeId }: { editor: Editor; resumeId: string }
                   type="button"
                   disabled={state === "loading"}
                   onClick={() => void ask(q)}
-                  className="rounded-sm border border-line px-2 py-0.5 text-label text-ink-2 transition-colors hover:border-brass hover:text-ink disabled:opacity-50"
+                  className="cursor-pointer rounded-md border border-line bg-panel px-2 text-label text-ink-2 transition-colors duration-150 hover:border-brass hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {q}
                 </button>

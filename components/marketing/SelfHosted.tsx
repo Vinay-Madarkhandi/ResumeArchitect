@@ -1,60 +1,82 @@
+import { Cpu, DatabaseBackup, KeyRound, Lock } from "lucide-react";
 import { Container, DisplayHeading, Lede } from "./Section";
 
 const GUARANTEES = [
   {
-    title: "Envelope Encryption (AES-256-GCM)",
-    body: "Your Gemini API key is sealed at rest with an encryption key held exclusively in your local environment. It is decrypted only in ephemeral memory to issue your direct requests.",
+    icon: Lock,
+    title: "Envelope encryption (AES-256-GCM)",
+    body: "Your Gemini API key is sealed at rest with an encryption key held exclusively in your server environment. It is decrypted only in ephemeral memory to run your requests.",
   },
   {
-    title: "Local Deterministic Evaluation",
-    body: "ATS match scoring, token frequency analysis, and PDF structure checks execute entirely in your server's Node.js process. No third-party analytics or tracker beacons.",
+    icon: Cpu,
+    title: "Local deterministic evaluation",
+    body: "ATS match scoring, keyword matching, and structure checks execute entirely in your server process. No third-party analytics or tracker beacons.",
   },
   {
-    title: "Direct Google AI Studio Connection",
-    body: "AI tailoring requests travel straight from your server to Google AI Studio over TLS under your personal API key. No intermediate proxies or telemetry brokers.",
+    icon: KeyRound,
+    title: "Direct Google AI Studio connection",
+    body: "AI steps travel straight from your server to Google over HTTPS under your personal API key. No intermediate proxies or telemetry brokers.",
   },
   {
-    title: "Automatic Nightly Snapshots",
-    body: "A dedicated backup container creates nightly PostgreSQL dumps and synchronizes them to private S3-compatible storage, preserving 14 days of revisions.",
+    icon: DatabaseBackup,
+    title: "Your database, your exports",
+    body: "Resumes, job posts, scans, and tracker entries live in your own Postgres database and S3-compatible bucket, with one-click full JSON archive export.",
   },
 ];
 
 export function SelfHosted() {
   return (
-    <section id="self-hosted" aria-labelledby="self-hosted-title" className="scroll-mt-20 border-y border-line bg-sunken/40 py-20 lg:py-28">
-      <Container className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-        <div>
+    <section id="self-hosted" aria-labelledby="self-hosted-title" className="scroll-mt-20 border-y border-line bg-sunken/35 py-20 lg:py-28">
+      <Container className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
+        <div className="min-w-0">
           <DisplayHeading id="self-hosted-title">Zero outbound telemetry. Total data sovereignty.</DisplayHeading>
           <Lede className="mt-4">
-            ResumeArchitect operates completely within your own infrastructure perimeter. Your resumes, job history, and notes never leave your personal database.
+            ResumeArchitect runs inside your own stack. Your resumes, job history, and notes stay in your personal
+            database—never shared, never sold.
           </Lede>
 
-          {/* Docker Topology Inspector */}
-          <div className="mt-8 overflow-hidden rounded-xl border border-line bg-panel shadow-sm">
-            <div className="flex items-center justify-between border-b border-line bg-sunken/80 px-4 py-2 text-label">
+          <div className="surface-card mt-8 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-sunken/80 px-4 py-2.5 text-label">
               <span className="font-mono text-ink-3">docker-compose.yml · stack topology</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-emerald-400">
-                <span className="size-1.5 rounded-full bg-emerald-400" /> 5 services healthy
+              <span className="inline-flex items-center gap-1.5 font-mono text-add">
+                <span className="size-1.5 rounded-full bg-add" aria-hidden="true" /> Self-hosted stack
               </span>
             </div>
             <div className="p-4 font-mono text-[12px] leading-6 text-ink-2">
-              <div className="text-ink-3"># Initialize encrypted environment</div>
-              <div className="text-ink font-semibold">docker compose up -d --build</div>
-              <div className="mt-3 border-t border-line/50 pt-3 text-ink-3 space-y-1">
-                <div className="flex justify-between"><span>postgres:17-alpine</span><span className="text-ink-3">port 55432 · encrypted volume</span></div>
-                <div className="flex justify-between"><span>redis:7-alpine</span><span className="text-ink-3">port 16379 · job queues</span></div>
-                <div className="flex justify-between"><span>s3-localstack:4.14</span><span className="text-ink-3">port 14566 · PDF exports & backups</span></div>
-                <div className="flex justify-between"><span>web (Next.js 16)</span><span className="text-brass">port 3100 · zero telemetry</span></div>
+              <div className="text-ink-3"># Initialize local environment</div>
+              <div className="font-semibold text-ink">docker compose up -d --build</div>
+              <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-ink-3">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="text-ink-2">postgres:17-alpine</span>
+                  <span>encrypted records &amp; scans</span>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="text-ink-2">redis:7-alpine</span>
+                  <span>background job queues</span>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="text-ink-2">s3-storage</span>
+                  <span>uploads, PDFs &amp; backups</span>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="text-ink-2">web (Next.js)</span>
+                  <span className="text-brass">zero telemetry</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="grid content-start gap-6">
-          {GUARANTEES.map((g) => (
-            <div key={g.title} className="rounded-xl border border-line bg-panel/50 p-5 transition-colors hover:border-line-strong">
-              <h3 className="text-lead font-semibold text-ink">{g.title}</h3>
-              <p className="mt-2 text-small leading-relaxed text-pretty text-ink-2">{g.body}</p>
+        <div className="grid content-start gap-4">
+          {GUARANTEES.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="surface-card flex items-start gap-3.5 p-5">
+              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-sunken text-brass">
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-lead font-semibold text-ink">{title}</h3>
+                <p className="mt-1.5 text-small leading-relaxed text-pretty text-ink-2">{body}</p>
+              </div>
             </div>
           ))}
         </div>

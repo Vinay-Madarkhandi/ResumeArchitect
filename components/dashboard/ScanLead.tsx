@@ -60,50 +60,76 @@ export function ScanLead({ setup }: { setup: SetupState }) {
   const list = steps(setup);
   const complete = list.every((s) => s.done);
   const current = list.findIndex((s) => !s.done);
+  const doneCount = list.filter((s) => s.done).length;
 
   return (
-    <section aria-labelledby="scan-lead" className="overflow-hidden rounded-lg border border-line bg-panel">
-      <span aria-hidden className="block h-0.5 bg-brass" />
-      <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+    <section aria-labelledby="scan-lead" className="surface-card overflow-hidden">
+      <span aria-hidden="true" className="block h-[2px] bg-brass" />
+      <div className="flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-xl">
-          <h1 id="scan-lead" className="text-page font-semibold tracking-[-0.015em]">Scan a resume against a job</h1>
-          <p className="mt-2 text-body text-ink-2">
+          <h1 id="scan-lead" className="text-page font-semibold tracking-[-0.02em] text-ink">
+            Scan a resume against a job
+          </h1>
+          <p className="mt-2 text-body leading-relaxed text-ink-2">
             Get a match rate, the keywords the job wants that your resume is missing, and what an applicant tracking
             system can&rsquo;t read. Fix what it finds, then scan again. There is no monthly scan cap.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           <Link href="/scan" className={buttonVariants({ variant: "primary", size: "lg" })}>
-            <ScanSearch aria-hidden /> Start a scan
+            <ScanSearch aria-hidden="true" /> Start a scan
           </Link>
-          <Link href="/scans" className={buttonVariants({ variant: "ghost", size: "lg" })}>
-            <History aria-hidden /> History
+          <Link href="/scans" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+            <History aria-hidden="true" /> History
           </Link>
         </div>
       </div>
 
       {!complete && (
-        <div className="border-t border-line bg-sunken/50 px-5 py-4 sm:px-6">
-          <h2 className="text-body font-semibold text-ink">Get ready to scan</h2>
-          <ol className="mt-3 grid gap-x-8 gap-y-4 md:grid-cols-3">
-            {list.map((step, i) => (
-              <li key={step.id} className="flex min-w-0 gap-3" aria-current={i === current ? "step" : undefined}>
-                <span
-                  aria-hidden
+        <div className="border-t border-line bg-sunken/70 px-5 py-5 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-body font-semibold text-ink">Get ready to scan</h2>
+            <span className="font-mono text-label text-ink-3 tabular">
+              {doneCount} / {list.length} complete
+            </span>
+          </div>
+          <ol className="mt-3.5 grid gap-3.5 md:grid-cols-3">
+            {list.map((step, i) => {
+              const isCurrent = i === current;
+              return (
+                <li
+                  key={step.id}
+                  aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] tabular",
-                    step.done ? "border-brass bg-brass text-on-brass" : i === current ? "border-brass text-brass" : "border-line-strong text-ink-3",
+                    "flex min-w-0 gap-3 rounded-lg border p-3.5 transition-colors duration-150",
+                    isCurrent
+                      ? "border-brass/45 bg-panel shadow-card"
+                      : step.done
+                        ? "border-line bg-panel/50"
+                        : "border-line bg-panel/30",
                   )}
                 >
-                  {step.done ? <Check className="size-3.5" /> : i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p className={cn("text-body font-medium", step.done ? "text-ink-3" : "text-ink")}>{step.title}</p>
-                  <p className="mt-0.5 text-small text-ink-2">{step.body}</p>
-                  {step.action && <div className="mt-2.5 flex flex-wrap items-center gap-2">{step.action}</div>}
-                </div>
-              </li>
-            ))}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-medium tabular",
+                      step.done
+                        ? "border-brass bg-brass text-on-brass"
+                        : isCurrent
+                          ? "border-brass bg-brass-soft text-brass"
+                          : "border-line-strong text-ink-3",
+                    )}
+                  >
+                    {step.done ? <Check className="size-3.5" aria-hidden="true" /> : i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className={cn("text-body font-medium", step.done ? "text-ink-3" : "text-ink")}>{step.title}</p>
+                    <p className="mt-0.5 text-small leading-relaxed text-ink-2">{step.body}</p>
+                    {step.action && <div className="mt-3 flex flex-wrap items-center gap-2.5">{step.action}</div>}
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         </div>
       )}

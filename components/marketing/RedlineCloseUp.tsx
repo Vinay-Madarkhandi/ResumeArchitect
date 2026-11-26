@@ -14,7 +14,7 @@ const CALLOUTS = [
 function Marker({ n, className }: { n: number; className?: string }) {
   return (
     <span
-      aria-hidden
+      aria-hidden="true"
       className={cn(
         "inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-brass bg-ground font-mono text-[11px] leading-none text-brass tabular",
         className,
@@ -31,10 +31,10 @@ function Callout({ n, title, body, side }: (typeof CALLOUTS)[number] & { side?: 
       <Marker n={n} className="mt-0.5" />
       <div className="min-w-0">
         <h3 className="text-body font-semibold text-ink">{title}</h3>
-        <p className="mt-1 text-small text-pretty text-ink-2">{body}</p>
+        <p className="mt-1 text-small leading-relaxed text-pretty text-ink-2">{body}</p>
       </div>
       <span
-        aria-hidden
+        aria-hidden="true"
         className={cn(
           "absolute top-3 hidden h-px w-8 bg-line-strong lg:block",
           side === "left" ? "-right-10" : "-left-10",
@@ -46,7 +46,7 @@ function Callout({ n, title, body, side }: (typeof CALLOUTS)[number] & { side?: 
 
 export function RedlineCloseUp() {
   return (
-    <section id="redline" aria-labelledby="redline-title" className="scroll-mt-20 border-y border-line bg-panel/50 py-24 lg:py-32">
+    <section id="redline" aria-labelledby="redline-title" className="scroll-mt-20 border-y border-line bg-sunken/35 py-20 lg:py-28">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
           <DisplayHeading id="redline-title">Tailoring that shows its work.</DisplayHeading>
@@ -57,7 +57,7 @@ export function RedlineCloseUp() {
           </Lede>
         </div>
 
-        <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] lg:items-center lg:gap-10">
+        <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] lg:items-center lg:gap-10">
           <ol className="hidden flex-col gap-14 lg:flex" aria-label="What each part shows, first three">
             {CALLOUTS.slice(0, 3).map((c) => (
               <Callout key={c.n} {...c} side="left" />
@@ -70,23 +70,23 @@ export function RedlineCloseUp() {
                 <h3 style={{ marginTop: 0 }}>Support Engineer, Larkspur Software</h3>
                 <div className="rl-hunk" data-focused="true">
                   <div className="rl-bullet">
-                  <del className="mark-del">Handled customer</del> <ins className="mark-add">Resolved Tier 2</ins>{" "}
-                  escalations for enterprise accounts <ins className="mark-add">in Zendesk</ins>
+                    <del className="mark-del">Handled customer</del> <ins className="mark-add">Resolved Tier 2</ins>{" "}
+                    escalations for enterprise accounts <ins className="mark-add">in Zendesk</ins>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="slug-card relative mx-auto -mt-2 w-[calc(100%-1.5rem)] rounded-lg border border-brass/60 bg-panel px-5 pb-4 pt-4 shadow-pop">
+            <div className="slug-card surface-elevated relative mx-auto -mt-2 w-[calc(100%-1.5rem)] border-brass/50 px-5 pb-4 pt-4">
               <div className="flex items-center gap-2">
                 <span className="text-small font-medium text-ink-2">Rewrite · Experience</span>
                 <span className="ml-auto inline-flex items-center gap-2">
-                  <span className="font-mono text-body text-add tabular">+4 pts</span>
+                  <span className="font-mono text-body font-medium text-add tabular">+4 pts</span>
                   <Marker n={4} />
                 </span>
               </div>
               <div className="mt-3 flex items-start gap-2.5">
-                <p className="flex-1 text-small text-ink-2">
+                <p className="flex-1 text-small leading-relaxed text-ink-2">
                   The posting asks for Tier 2 support experience twice. Your line describes that work without using the
                   term.
                 </p>
@@ -100,20 +100,20 @@ export function RedlineCloseUp() {
                 <Marker n={2} />
               </div>
               <div className="mt-3 flex items-start gap-2.5">
-                <p className="flex flex-1 items-start gap-1.5 rounded-md bg-query-soft px-2.5 py-2 text-label text-ink">
+                <p className="flex flex-1 items-start gap-1.5 rounded-md border border-query/25 bg-query-soft px-2.5 py-2 text-label text-ink">
                   <Badge tone="query" className="-ml-0.5">
-                    <CircleHelp aria-hidden /> Verify
+                    <CircleHelp aria-hidden="true" /> Verify
                   </Badge>
                   <span className="pt-px">&ldquo;Zendesk&rdquo; isn&rsquo;t in your original resume. Keep it only if you used it.</span>
                 </p>
                 <Marker n={3} className="mt-1.5" />
               </div>
               <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
-                <span className="inline-flex h-8 items-center gap-2 rounded-md bg-brass px-3 text-small font-medium text-on-brass">
-                  <Check className="size-3.5" aria-hidden /> Keep
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brass px-3 text-small font-medium text-on-brass">
+                  <Check className="size-3.5" aria-hidden="true" /> Keep
                 </span>
-                <span className="inline-flex h-8 items-center gap-2 rounded-md border border-line-strong bg-panel px-3 text-small font-medium text-ink">
-                  <Undo2 className="size-3.5" aria-hidden /> Revert
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-panel px-3 text-small font-medium text-ink">
+                  <Undo2 className="size-3.5" aria-hidden="true" /> Revert
                 </span>
                 <Marker n={5} className="ml-auto" />
               </div>

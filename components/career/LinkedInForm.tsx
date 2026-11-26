@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +17,7 @@ const counter = (n: number, max: number) => (
   </span>
 );
 
-export function LinkedInForm({ applications, hasKey }: { applications: ApplicationOption[]; hasKey: boolean }) {
+export function LinkedInForm({ applications, hasKey, history }: { applications: ApplicationOption[]; hasKey: boolean; history: ReactNode }) {
   const router = useRouter();
   const [profile, setProfile] = useState({ headline: "", about: "", experience: "", skills: "", url: "" });
   const [target, setTarget] = useState(() => initialTarget(KINDS, applications));
@@ -31,35 +31,38 @@ export function LinkedInForm({ applications, hasKey }: { applications: Applicati
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[1fr_19rem]">
-      <div className="flex min-w-0 flex-col gap-5">
+    <form onSubmit={submit} className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="surface-card grid min-w-0 gap-5 p-4 sm:p-6">
         <Field label="Headline" hint={counter(profile.headline.length, LINKEDIN.headlineMax)}>
-          {(props) => <Input {...props} value={profile.headline} onChange={set("headline")} />}
+          {(props) => <Input {...props} className="min-h-11 sm:min-h-9" value={profile.headline} onChange={set("headline")} />}
         </Field>
         <Field label="About" hint={counter(profile.about.length, LINKEDIN.aboutMax)}>
           {(props) => <Textarea {...props} rows={7} value={profile.about} onChange={set("about")} />}
         </Field>
-        <Field label="Experience" hint="Paste every role: title, company, dates and the lines under it.">
+        <Field label="Experience" hint="Include each role’s title, company, dates and description.">
           {(props) => <Textarea {...props} rows={9} value={profile.experience} onChange={set("experience")} />}
         </Field>
         <Field label="Skills" hint="One per line, or separated by commas.">
           {(props) => <Textarea {...props} rows={3} value={profile.skills} onChange={set("skills")} />}
         </Field>
         <Field label="Profile URL" optional>
-          {(props) => <Input {...props} inputMode="url" placeholder="linkedin.com/in/your-name" value={profile.url} onChange={set("url")} />}
+          {(props) => <Input {...props} className="min-h-11 sm:min-h-9" inputMode="url" placeholder="linkedin.com/in/your-name" value={profile.url} onChange={set("url")} />}
         </Field>
       </div>
-      <div className="flex flex-col gap-5">
-        <TargetPicker kinds={KINDS} applications={applications} hasKey={hasKey} value={target} onChange={setTarget} />
-        {error && (
-          <p role="alert" className="flex gap-2 text-small text-danger">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
-          </p>
-        )}
-        <Button type="submit" variant="primary" loading={busy}>
-          {busy ? "Reviewing…" : "Review profile"}
-        </Button>
-      </div>
+      <aside className="grid min-w-0 gap-4">
+        <div className="surface-card grid min-w-0 gap-4 p-4">
+          <TargetPicker kinds={KINDS} applications={applications} hasKey={hasKey} value={target} onChange={setTarget} />
+          {error && (
+            <p role="alert" className="flex gap-2 text-small text-danger">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
+            </p>
+          )}
+          <Button type="submit" variant="primary" className="min-h-11" loading={busy}>
+            {busy ? "Reviewing…" : "Review profile"}
+          </Button>
+        </div>
+        {history}
+      </aside>
     </form>
   );
 }

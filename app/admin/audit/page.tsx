@@ -16,7 +16,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   return (
     <>
       <PageTitle title="Audit log" />
-      <form action="/admin/audit" className="mb-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+      <form action="/admin/audit" className="surface-card mb-5 grid items-end gap-3 p-4 sm:grid-cols-[1fr_1fr_1fr_auto]">
         <Field label="Action">{(props) => (
           <Select {...props} name="action" defaultValue={action}>
             <option value="">All actions</option>
@@ -31,13 +31,19 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
         {rows.length === 0 && <EmptyRow columns={5}>No matching audit entries.</EmptyRow>}
         {rows.map((row) => (
           <tr key={row.id}>
-            <td className="whitespace-nowrap">{dateTime(row.at)}</td>
-            <td>{row.email ?? row.actorId ?? "Deleted account"}{row.ip && <div className="text-small text-ink-3">{row.ip}</div>}</td>
-            <td>{row.action}</td>
-            <td className="max-w-56 wrap-anywhere">{row.target ?? "—"}</td>
+            <td className="whitespace-nowrap font-mono text-small text-ink-2 tabular">{dateTime(row.at)}</td>
+            <td>
+              <span className="text-ink">{row.email ?? row.actorId ?? "Deleted account"}</span>
+              {row.ip && <div className="mt-0.5 font-mono text-label text-ink-3 tabular">{row.ip}</div>}
+            </td>
+            <td className="font-mono text-small text-ink">{row.action}</td>
+            <td className="max-w-56 font-mono text-small text-ink-2 wrap-anywhere">{row.target ?? "—"}</td>
             <td className="max-w-72 wrap-anywhere text-small text-ink-2">
               {row.meta !== null && typeof row.meta === "object" && Object.entries(row.meta).map(([key, value]) => (
-                <div key={key}>{key}: {typeof value === "object" ? JSON.stringify(value) : String(value)}</div>
+                <div key={key}>
+                  <span className="text-ink-3">{key}:</span>{" "}
+                  <span className="font-mono text-label">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span>
+                </div>
               ))}
             </td>
           </tr>

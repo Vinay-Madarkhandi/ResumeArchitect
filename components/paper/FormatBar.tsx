@@ -40,12 +40,14 @@ interface FormatBarProps {
 
 function Tool({
   label,
+  hint,
   active,
   onClick,
   children,
   disabled,
 }: {
   label: string;
+  hint?: string;
   active?: boolean;
   onClick: () => void;
   children: React.ReactNode;
@@ -54,15 +56,15 @@ function Tool({
   return (
     <button
       type="button"
-      title={label}
+      title={hint ?? label}
       aria-label={label}
       aria-pressed={active}
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        "flex h-8 w-8 items-center justify-center rounded transition-colors text-ink-3 hover:bg-hover hover:text-ink disabled:opacity-30 disabled:pointer-events-none [&_svg]:size-4",
-        active && "bg-raised font-medium text-brass shadow-xs",
+        "flex size-11 cursor-pointer items-center justify-center rounded-md text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 lg:size-9 [&_svg]:size-4",
+        active && "bg-brass-soft text-brass",
       )}
     >
       {children}
@@ -264,7 +266,7 @@ function RibbonTools({
               content: [
                 {
                   type: "text",
-                  text: "Built a Sejda-style PDF editor and ATS keyword tailoring engine with instant PDF/DOCX generation.",
+                  text: "Built a resume proof editor with keyword tailoring and PDF and Word export.",
                 },
               ],
             },
@@ -317,40 +319,45 @@ function RibbonTools({
   return (
     <div
       role="toolbar"
-      aria-label="Document editing ribbon"
+      aria-label="Formatting"
       className={cn(
-        "flex flex-wrap items-center gap-1 rounded-md border border-line bg-panel/90 px-2.5 py-1.5 shadow-sm backdrop-blur-md",
+        "surface-elevated relative flex flex-wrap items-center gap-1 p-1.5 text-ink",
         className,
       )}
     >
       {/* Undo / Redo */}
       <div className="flex items-center gap-0.5">
-        <Tool label="Undo (Ctrl+Z)" disabled={!s.undo} onClick={() => c().undo().run()}>
-          <Undo2 />
+        <Tool label="Undo" hint="Undo (Ctrl+Z)" disabled={!s.undo} onClick={() => c().undo().run()}>
+          <Undo2 aria-hidden />
         </Tool>
-        <Tool label="Redo (Ctrl+Y)" disabled={!s.redo} onClick={() => c().redo().run()}>
-          <Redo2 />
+        <Tool label="Redo" hint="Redo (Ctrl+Y)" disabled={!s.redo} onClick={() => c().redo().run()}>
+          <Redo2 aria-hidden />
         </Tool>
       </div>
 
-      <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+      <span className="mx-0.5 hidden h-5 w-px bg-line sm:block" aria-hidden />
 
       {/* Style selector dropdown */}
-      <div className="relative" ref={styleRef}>
+      <div ref={styleRef} onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setStyleMenuOpen(false);
+          styleRef.current?.querySelector("button")?.focus();
+        }
+      }}>
         <button
           type="button"
           onClick={() => setStyleMenuOpen((prev) => !prev)}
-          className="flex h-8 items-center gap-1.5 rounded px-2 text-small font-medium text-ink transition-colors hover:bg-hover"
+          className="flex h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small font-medium text-ink transition-colors duration-150 hover:bg-hover lg:h-9"
           title="Block style hierarchy"
           aria-expanded={styleMenuOpen}
         >
-          <Type className="size-3.5 text-brass" />
+          <Type aria-hidden className="size-3.5 text-brass" />
           <span>{currentStyleLabel}</span>
-          <ChevronDown className="size-3 text-ink-3" />
+          <ChevronDown aria-hidden className="size-3 text-ink-3" />
         </button>
 
         {styleMenuOpen && (
-          <div className="absolute left-0 top-full z-50 mt-1 min-w-[190px] rounded-md border border-line bg-raised p-1 shadow-lg backdrop-blur-lg">
+          <div className="surface-elevated absolute left-1.5 top-full z-50 mt-1 w-52 max-w-[calc(100%-0.75rem)] p-1.5">
             <button
               type="button"
               onClick={() => {
@@ -358,7 +365,7 @@ function RibbonTools({
                 setStyleMenuOpen(false);
               }}
               className={cn(
-                "flex w-full items-center justify-between rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover",
+                "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9",
                 s.p && "bg-hover font-medium text-brass",
               )}
             >
@@ -372,7 +379,7 @@ function RibbonTools({
                 setStyleMenuOpen(false);
               }}
               className={cn(
-                "flex w-full items-center justify-between rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover",
+                "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9",
                 s.h1 && "bg-hover font-medium text-brass",
               )}
             >
@@ -386,7 +393,7 @@ function RibbonTools({
                 setStyleMenuOpen(false);
               }}
               className={cn(
-                "flex w-full items-center justify-between rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover",
+                "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9",
                 s.h2 && "bg-hover font-medium text-brass",
               )}
             >
@@ -400,7 +407,7 @@ function RibbonTools({
                 setStyleMenuOpen(false);
               }}
               className={cn(
-                "flex w-full items-center justify-between rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover",
+                "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9",
                 s.h3 && "bg-hover font-medium text-brass",
               )}
             >
@@ -411,14 +418,41 @@ function RibbonTools({
         )}
       </div>
 
+      {/* Formatting tools */}
+      <div className="flex items-center gap-0.5">
+        <Tool label="Bold" hint="Bold (Ctrl+B)" active={s.bold} onClick={() => c().toggleBold().run()}>
+          <Bold aria-hidden />
+        </Tool>
+        <Tool label="Italic" hint="Italic (Ctrl+I)" active={s.italic} onClick={() => c().toggleItalic().run()}>
+          <Italic aria-hidden />
+        </Tool>
+        <Tool label="Link" active={s.link} onClick={handleLinkToggle}>
+          <Link2 aria-hidden />
+        </Tool>
+      </div>
+
+      <span className="mx-0.5 hidden h-5 w-px bg-line sm:block" aria-hidden />
+
+      {/* Lists */}
+      <div className="flex items-center gap-0.5">
+        <Tool label="Bullets" active={s.bullet} onClick={() => c().toggleBulletList().run()}>
+          <List aria-hidden />
+        </Tool>
+        <Tool label="Numbered" active={s.ordered} onClick={() => c().toggleOrderedList().run()}>
+          <ListOrdered aria-hidden />
+        </Tool>
+      </div>
+
+      <span className="mx-0.5 hidden h-5 w-px bg-line sm:block" aria-hidden />
+
       {/* Template quick preview */}
       {template && onTemplateChange && (
         <div className="flex items-center gap-1">
           <select
             value={template}
             onChange={(e) => onTemplateChange(e.target.value as TemplateId)}
-            className="h-8 rounded border border-line bg-transparent px-2 text-small font-medium text-ink hover:bg-hover focus:outline-none focus:ring-1 focus:ring-brass cursor-pointer"
-            title="Document Typography Template"
+            className="h-11 cursor-pointer rounded-md border border-line bg-panel px-2 text-small font-medium text-ink hover:bg-hover lg:h-9"
+            aria-label="Document template"
           >
             {Object.values(TEMPLATES).map((t) => (
               <option key={t.id} value={t.id} className="bg-raised text-ink">
@@ -430,110 +464,89 @@ function RibbonTools({
             <button
               type="button"
               onClick={onOpenGallery}
-              title="Browse Visual Template Gallery"
-              className="flex h-8 items-center gap-1 rounded border border-line px-2 text-label font-medium text-ink-2 hover:bg-hover hover:text-ink transition-colors cursor-pointer"
+              title="Browse templates"
+              aria-label="Browse templates"
+              className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md border border-line px-2 text-label font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink lg:h-9 lg:min-w-9"
             >
-              <LayoutTemplate className="size-3.5 text-brass" />
+              <LayoutTemplate aria-hidden className="size-3.5 text-brass" />
               <span className="hidden sm:inline">Gallery</span>
             </button>
           )}
         </div>
       )}
 
-      <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+      <span className="mx-0.5 hidden h-5 w-px bg-line sm:block" aria-hidden />
 
-      {/* Formatting tools */}
-      <div className="flex items-center gap-0.5">
-        <Tool label="Bold (Ctrl+B)" active={s.bold} onClick={() => c().toggleBold().run()}>
-          <Bold />
-        </Tool>
-        <Tool label="Italic (Ctrl+I)" active={s.italic} onClick={() => c().toggleItalic().run()}>
-          <Italic />
-        </Tool>
-        <Tool label="Link" active={s.link} onClick={handleLinkToggle}>
-          <Link2 />
-        </Tool>
-      </div>
-
-      <span className="mx-1 h-5 w-px bg-line" aria-hidden />
-
-      {/* Lists */}
-      <div className="flex items-center gap-0.5">
-        <Tool label="Bullet List" active={s.bullet} onClick={() => c().toggleBulletList().run()}>
-          <List />
-        </Tool>
-        <Tool label="Numbered List" active={s.ordered} onClick={() => c().toggleOrderedList().run()}>
-          <ListOrdered />
-        </Tool>
-      </div>
-
-      <span className="mx-1 h-5 w-px bg-line" aria-hidden />
-
-      {/* + Add Section Dropdown */}
-      <div className="relative" ref={sectionRef}>
+      {/* + Add section Dropdown */}
+      <div ref={sectionRef} onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setSectionMenuOpen(false);
+          sectionRef.current?.querySelector("button")?.focus();
+        }
+      }}>
         <button
           type="button"
           onClick={() => setSectionMenuOpen((prev) => !prev)}
-          className="flex h-8 items-center gap-1.5 rounded bg-brass/15 px-2.5 text-small font-semibold text-brass transition-colors hover:bg-brass/25"
+          className="flex h-11 cursor-pointer items-center gap-1.5 rounded-md bg-brass-soft px-2.5 text-small font-semibold text-brass transition-colors duration-150 hover:bg-hover lg:h-9"
           title="Insert standard resume section"
           aria-expanded={sectionMenuOpen}
         >
-          <Plus className="size-3.5" />
-          <span>Add Section</span>
-          <ChevronDown className="size-3" />
+          <Plus aria-hidden className="size-3.5" />
+          <span>Add section</span>
+          <ChevronDown aria-hidden className="size-3" />
         </button>
 
         {sectionMenuOpen && (
-          <div className="absolute left-0 top-full z-50 mt-1 min-w-[210px] rounded-md border border-line bg-raised p-1 shadow-xl backdrop-blur-lg">
-            <div className="px-2.5 py-1 text-label font-medium uppercase tracking-wider text-ink-3">
-              Standard ATS Sections
+          <div className="surface-elevated absolute left-1.5 top-full z-50 mt-1 w-56 max-w-[calc(100%-0.75rem)] p-1.5">
+            <div className="px-2.5 py-1 text-label font-medium text-ink-2">
+              Resume sections
             </div>
             <button
               type="button"
               onClick={() => insertSection("experience")}
-              className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9"
             >
-              <Briefcase className="size-4 text-brass" />
+              <Briefcase aria-hidden className="size-4 text-brass" />
               <span>Work Experience</span>
             </button>
             <button
               type="button"
               onClick={() => insertSection("education")}
-              className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9"
             >
-              <GraduationCap className="size-4 text-brass" />
+              <GraduationCap aria-hidden className="size-4 text-brass" />
               <span>Education</span>
             </button>
             <button
               type="button"
               onClick={() => insertSection("skills")}
-              className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9"
             >
-              <Wrench className="size-4 text-brass" />
+              <Wrench aria-hidden className="size-4 text-brass" />
               <span>Technical Skills</span>
             </button>
             <button
               type="button"
               onClick={() => insertSection("projects")}
-              className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9"
             >
-              <FolderGit2 className="size-4 text-brass" />
+              <FolderGit2 aria-hidden className="size-4 text-brass" />
               <span>Projects</span>
             </button>
             <button
               type="button"
               onClick={() => insertSection("summary")}
-              className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9"
             >
-              <FileText className="size-4 text-brass" />
+              <FileText aria-hidden className="size-4 text-brass" />
               <span>Professional Summary</span>
             </button>
             <button
               type="button"
               onClick={() => insertSection("certifications")}
-              className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-small text-ink hover:bg-hover"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-small text-ink hover:bg-hover lg:min-h-9"
             >
-              <Award className="size-4 text-brass" />
+              <Award aria-hidden className="size-4 text-brass" />
               <span>Certifications</span>
             </button>
           </div>
@@ -543,24 +556,25 @@ function RibbonTools({
       {/* Zoom controls */}
       {onZoomChange && (
         <>
-          <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+          <span className="mx-0.5 hidden h-5 w-px bg-line sm:block" aria-hidden />
           <div className="flex items-center gap-0.5">
             <Tool label="Zoom Out" onClick={() => handleZoom(-10)} disabled={zoom <= 60}>
-              <ZoomOut />
+              <ZoomOut aria-hidden />
             </Tool>
             <button
               type="button"
               onClick={resetZoom}
-              title="Reset Zoom to 100%"
-              className="h-8 min-w-[42px] px-1 text-center font-mono text-label font-medium text-ink-2 hover:text-ink hover:bg-hover rounded"
+              title="Reset zoom to 100%"
+              aria-label={`Zoom ${zoom}%. Reset to 100%`}
+              className="h-11 min-w-11 cursor-pointer rounded-md px-1 text-center font-mono text-label font-medium text-ink-2 tabular hover:bg-hover hover:text-ink lg:h-9"
             >
               {zoom}%
             </button>
             <Tool label="Zoom In" onClick={() => handleZoom(10)} disabled={zoom >= 150}>
-              <ZoomIn />
+              <ZoomIn aria-hidden />
             </Tool>
             <Tool label="Fit Width (100%)" onClick={resetZoom} active={zoom === 100}>
-              <Maximize2 />
+              <Maximize2 aria-hidden />
             </Tool>
           </div>
         </>

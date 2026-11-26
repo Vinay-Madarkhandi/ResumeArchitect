@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Archive, CalendarDays, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DialogContent } from "@/components/ui/Dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
@@ -51,9 +52,9 @@ export function JobDetails({ job, submit, pending, error, restoreFocus }: {
   }
 
   return (
-    <DialogContent title={job ? job.title : "Add job"} onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }} className="max-h-[90dvh] max-w-2xl overflow-y-auto break-words">
+    <DialogContent title={job ? job.title : "Add job"} onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }} className="surface-elevated max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto overscroll-contain scroll-pb-36 p-4 wrap-anywhere sm:max-h-[90dvh] sm:p-6 [&_input:not([type=checkbox])]:min-h-11 [&_select]:min-h-11 sm:[&_input:not([type=checkbox])]:min-h-9 sm:[&_select]:min-h-9 [&_button]:min-h-11 sm:[&_button]:min-h-9 [&_button[aria-label=Close]]:size-11 sm:[&_button[aria-label=Close]]:size-9">
       {job && (
-        <nav aria-label="Job links" className="mb-5 flex flex-wrap gap-x-4 gap-y-2 text-small text-brass [&_a]:hover:underline">
+        <nav aria-label="Job links" className="mb-5 flex flex-wrap gap-x-4 gap-y-1 border-y border-line py-1 text-small text-brass [&_a]:inline-flex [&_a]:min-h-11 [&_a]:cursor-pointer [&_a]:items-center [&_a]:gap-1 [&_a]:hover:underline sm:[&_a]:min-h-9">
           {/^https?:\/\//i.test(job.url) && <a href={job.url} target="_blank" rel="noreferrer">View posting</a>}
           {job.reportId && <Link href={`/scan/${job.reportId}`}>Match report{job.matchRate !== null && <> · <span className="font-mono tabular">{job.matchRate}%</span></>}</Link>}
           {job.description && <Link href={`/scan?job=${job.id}`}>Scan</Link>}
@@ -62,8 +63,8 @@ export function JobDetails({ job, submit, pending, error, restoreFocus }: {
         </nav>
       )}
       <form onSubmit={save} className="space-y-5">
-        <fieldset disabled={pending} className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2">
+        <fieldset disabled={pending} className="min-w-0 space-y-5">
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
             {textFields.map((field) => (
               <Field key={field.name} label={field.label}>
                 {(props) => <Input {...props} name={field.name} type={"type" in field ? field.type : "text"}
@@ -86,15 +87,15 @@ export function JobDetails({ job, submit, pending, error, restoreFocus }: {
             </Field>}
           </div>
           <Field label="Job description">
-            {(props) => <Textarea {...props} name="description" defaultValue={job?.description} maxLength={50_000} />}
+            {(props) => <Textarea {...props} name="description" rows={5} defaultValue={job?.description} maxLength={50_000} />}
           </Field>
           <Field label="Notes">
             {(props) => <Textarea {...props} name="notes" defaultValue={job?.notes} maxLength={20_000} />}
           </Field>
-          <fieldset className="space-y-3 border-t border-line pt-3">
-            <legend className="pr-2 text-body font-semibold">Contacts</legend>
+          <fieldset className="min-w-0 space-y-3 border-t border-line pt-3">
+            <legend className="pr-2 text-body font-semibold text-ink">Contacts</legend>
             {contacts.map(({ contact, id }, index) => (
-              <div key={id} className="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2">
+              <div key={id} className="grid min-w-0 gap-3 rounded-lg border border-line bg-sunken p-3 sm:grid-cols-2">
                 {contactFields.map((field) => <Field key={field.name} label={`Contact ${index + 1} ${field.label.toLowerCase()}`}>
                   {(props) => <Input {...props} type={field.type} value={contact[field.name]} maxLength={field.limit}
                     required={field.name === "name"} onChange={(event) => {
@@ -104,7 +105,7 @@ export function JobDetails({ job, submit, pending, error, restoreFocus }: {
                     }} />}
                 </Field>)}
                 <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setContacts(contacts.filter((item) => item.id !== id))}>
-                  Remove contact {index + 1}
+                  <Trash2 aria-hidden="true" /> Remove contact {index + 1}
                 </Button>
               </div>
             ))}
@@ -112,12 +113,12 @@ export function JobDetails({ job, submit, pending, error, restoreFocus }: {
               const contact: Contact = { name: "", role: "", email: "", linkedin: "" };
               setContacts([...contacts, { contact, id: nextContact }]);
               setNextContact(nextContact + 1);
-            }}>Add contact</Button>
+            }}><Plus aria-hidden="true" /> Add contact</Button>
           </fieldset>
-          <fieldset className="space-y-3 border-t border-line pt-3">
-            <legend className="pr-2 text-body font-semibold">Interviews</legend>
+          <fieldset className="min-w-0 space-y-3 border-t border-line pt-3">
+            <legend className="pr-2 text-body font-semibold text-ink">Interviews</legend>
             {interviews.map(({ date, id }, index) => (
-              <div key={id} className="flex items-end gap-3">
+              <div key={id} className="flex flex-wrap items-end gap-2">
                 <Field label={`Interview date ${index + 1}`}>
                   {(props) => <Input {...props} value={date} type="date" required onChange={(event) => {
                     const value = event.target.value;
@@ -125,44 +126,48 @@ export function JobDetails({ job, submit, pending, error, restoreFocus }: {
                   }} />}
                 </Field>
                 <Button variant="ghost" onClick={() => setInterviews(interviews.filter((item) => item.id !== id))}>
-                  Remove interview {index + 1}
+                  <Trash2 aria-hidden="true" /> Remove interview {index + 1}
                 </Button>
               </div>
             ))}
             <Button size="sm" disabled={interviews.length >= 50} onClick={() => {
               setInterviews([...interviews, { date: "", id: nextInterview }]);
               setNextInterview(nextInterview + 1);
-            }}>Add interview date</Button>
+            }}><CalendarDays aria-hidden="true" /> Add interview date</Button>
           </fieldset>
         </fieldset>
         {job && <section className="border-t border-line pt-3">
           <h3 className="mb-2 text-body font-semibold">Stage history</h3>
-          <ol className="space-y-1 text-small text-ink-2">
+          <ol className="divide-y divide-line rounded-lg border border-line bg-sunken px-3 text-small text-ink-2">
             {[...job.history].reverse().map(({ stage, at }, index) => (
-              <li key={`${at}-${index}`}>
-                {stageLabels[stage]} <span aria-hidden>·</span> <time dateTime={at}>{at.slice(0, 10)} UTC</time>
+              <li key={`${at}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-2 py-2">
+                <span className="font-medium text-ink">{stageLabels[stage]}</span>{" "}<time className="font-mono text-label tabular" dateTime={at}>{at.slice(0, 10)} UTC</time>
               </li>
             ))}
           </ol>
         </section>}
-        {error && <p role="alert" className="text-small text-danger">{error}</p>}
-        <div className="flex flex-wrap justify-between gap-2">
-          <Button type="submit" variant="primary" loading={pending}>{job ? "Save changes" : "Add job"}</Button>
-          {job && <div className="flex flex-wrap gap-2">
-            <Button disabled={pending} onClick={() => void submit(
-              { action: "archive", id: job.id, archived: !job.archived }, job.archived ? "Job restored." : "Job archived.",
-            )}>{job.archived ? "Restore to tracker" : "Archive job"}</Button>
-            {!confirmingDelete && <Button variant="danger" disabled={pending} onClick={() => setConfirmingDelete(true)}>Delete job</Button>}
-          </div>}
-        </div>
-        {job && confirmingDelete && (
-          <div role="group" aria-label="Confirm delete" className="flex flex-wrap items-center gap-3 rounded-lg border border-danger/50 px-3 py-2.5">
-            <p className="flex-1 text-small text-ink-2">Delete this job, its notes, and its match reports? This can&rsquo;t be undone.</p>
-            <Button size="sm" variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
-            <Button size="sm" variant="danger" loading={pending}
-              onClick={() => void submit({ action: "delete", id: job.id }, `${job.title} deleted.`)}>Delete permanently</Button>
+        <div className="sticky -bottom-4 -mx-4 space-y-3 border-t border-line bg-raised px-4 pb-4 pt-3 sm:-bottom-6 sm:-mx-6 sm:px-6 sm:pb-6">
+          {error && <p role="alert" className="text-small text-danger">{error}</p>}
+          <div className="flex flex-wrap justify-between gap-2">
+            <Button type="submit" variant="primary" loading={pending}>{job ? "Save changes" : "Add job"}</Button>
+            {job && <div className="flex flex-wrap gap-2">
+              <Button disabled={pending} onClick={() => void submit(
+                { action: "archive", id: job.id, archived: !job.archived }, job.archived ? "Job restored." : "Job archived.",
+              )}><Archive aria-hidden="true" /> {job.archived ? "Restore to tracker" : "Archive job"}</Button>
+              {!confirmingDelete && <Button variant="danger" disabled={pending} onClick={() => setConfirmingDelete(true)}>
+                <Trash2 aria-hidden="true" /> Delete job
+              </Button>}
+            </div>}
           </div>
-        )}
+          {job && confirmingDelete && (
+            <div role="group" aria-label="Confirm delete" className="flex flex-wrap items-center gap-3 rounded-lg border border-danger/50 bg-del-soft px-3 py-2.5">
+              <p className="flex-1 basis-48 text-small text-ink-2">Delete this job, its notes, and its match reports? This can&rsquo;t be undone.</p>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
+              <Button size="sm" variant="danger" loading={pending}
+                onClick={() => void submit({ action: "delete", id: job.id }, `${job.title} deleted.`)}>Delete permanently</Button>
+            </div>
+          )}
+        </div>
       </form>
     </DialogContent>
   );

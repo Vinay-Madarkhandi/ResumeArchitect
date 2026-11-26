@@ -7,8 +7,6 @@ import type { DocumentContent } from "@/lib/schemas/document";
 import { cn } from "@/lib/cn";
 
 const PAGE_WIDTH = 794;
-const THUMB_WIDTH = 176;
-const SCALE = THUMB_WIDTH / PAGE_WIDTH;
 
 /**
  * Every template, each previewing the user's own resume at true layout,
@@ -24,7 +22,7 @@ export function TemplateGallery({
   onChange: (id: TemplateId) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label="Template" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+    <div role="radiogroup" aria-label="Template" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.75rem),1fr))] gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11.5rem,1fr))]">
       {TEMPLATE_LIST.map((t) => {
         const selected = t.id === value;
         return (
@@ -35,16 +33,15 @@ export function TemplateGallery({
             aria-checked={selected}
             aria-label={t.label}
             onClick={() => onChange(t.id)}
-            className="group flex flex-col gap-2 text-left focus-visible:outline-none"
+            className="flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-lg border border-line bg-sunken p-1.5 text-left transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-hover aria-checked:border-brass aria-checked:bg-brass-soft sm:p-2"
           >
             <span
               className={cn(
-                "relative block overflow-hidden rounded-[3px] ring-1 transition-shadow",
-                selected ? "ring-2 ring-brass" : "ring-line group-hover:ring-line-strong group-focus-visible:ring-2 group-focus-visible:ring-brass",
+                "relative block aspect-[794/1123] w-32 overflow-hidden rounded-sm border transition-colors duration-150 sm:w-44",
+                selected ? "border-brass" : "border-line-strong",
               )}
-              style={{ width: THUMB_WIDTH, height: Math.round(THUMB_WIDTH * 1.4142) }}
             >
-              <span inert aria-hidden className="absolute left-0 top-0 block origin-top-left" style={{ width: PAGE_WIDTH, transform: `scale(${SCALE})` }}>
+              <span inert aria-hidden className="absolute left-0 top-0 block origin-top-left scale-[calc(128/794)] sm:scale-[calc(176/794)]" style={{ width: PAGE_WIDTH }}>
                 <Paper template={t.id} className="min-h-[1123px] !px-(--paper-pad-x) !py-(--paper-pad-y)">
                   <DocumentView doc={doc} />
                 </Paper>
@@ -55,7 +52,7 @@ export function TemplateGallery({
                 </span>
               )}
             </span>
-            <span>
+            <span className="w-full px-1 pb-1">
               <span className="block text-small font-medium text-ink">{t.label}</span>
               <span className="block text-label text-ink-3">{t.description}</span>
             </span>

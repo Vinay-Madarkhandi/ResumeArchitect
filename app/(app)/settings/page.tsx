@@ -16,11 +16,14 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="text-page font-semibold tracking-[-0.015em]">Settings</h1>
-      <div className="mt-8 mb-8 max-w-2xl">
-        <GeminiKeyCard initialStatus={profile?.gemini_key_status ?? "not_configured"} initialLast4={profile?.gemini_key_last4 ?? null} />
-      </div>
+      <header className="mb-8">
+        <h1 className="text-page font-semibold tracking-[-0.02em] text-ink">Settings</h1>
+        <p className="mt-1.5 text-body text-ink-2">
+          Manage your Gemini API key, browser clipper tokens, daily reminders, and account security.
+        </p>
+      </header>
       <div className="mb-8 space-y-5">
+        <GeminiKeyCard initialStatus={profile?.gemini_key_status ?? "not_configured"} initialLast4={profile?.gemini_key_last4 ?? null} />
         <PersonalTokens tokens={tokens} />
         <TrackerReminders enabled={Boolean(profile?.tracker_reminders)} />
       </div>

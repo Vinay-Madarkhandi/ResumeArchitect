@@ -21,9 +21,16 @@ export function AdminNav() {
       {items.map(([href, label]) => {
         const active = path === href || (href !== "/admin" && path.startsWith(href + "/"));
         return (
-          <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined}
-            className={cn("shrink-0 border-b-2 px-3 py-2 text-body transition-colors hover:text-ink",
-              active ? "border-brass font-medium text-ink" : "border-transparent text-ink-2")}>
+          <Link
+            key={href}
+            href={href}
+            prefetch={false}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "shrink-0 cursor-pointer whitespace-nowrap border-b-2 px-3 py-2.5 text-body transition-colors duration-150 hover:text-ink",
+              active ? "border-brass font-medium text-ink" : "border-transparent text-ink-2",
+            )}
+          >
             {label}
           </Link>
         );

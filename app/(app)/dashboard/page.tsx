@@ -39,40 +39,55 @@ export default async function DashboardPage() {
         <ActiveApplications jobs={jobs} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Panel id="your-resumes" title="Resumes" count={tailored.length + (master ? 1 : 0)} action={{ href: "/resumes", label: "All resumes" }}>
           {master || tailored.length ? (
             <ul className="divide-y divide-line">
-              {[...(master ? [master] : []), ...tailored.slice(0, 3)].map((resume) => (
-                <li key={resume.id}>
-                  <Link href={`/resumes/${resume.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-hover">
-                    <FileText className="size-4 shrink-0 text-ink-3" aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-body font-medium text-ink">{resume.kind === "master" ? resume.title : resume.job_title_snapshot ?? resume.title}</span>
-                      <span className="block truncate text-small text-ink-3">
-                        {resume.kind === "master" ? "Master resume" : resume.job_company_snapshot ?? "Tailored for a job"} · edited {formatRelativeTime(resume.updated_at)}
+              {[...(master ? [master] : []), ...tailored.slice(0, 3)].map((resume) => {
+                const isMaster = resume.kind === "master";
+                return (
+                  <li key={resume.id}>
+                    <Link
+                      href={`/resumes/${resume.id}`}
+                      className="group flex cursor-pointer items-center gap-3.5 px-5 py-3.5 transition-colors duration-150 hover:bg-hover"
+                    >
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-sunken text-ink-3 transition-colors duration-150 group-hover:border-brass/35 group-hover:text-brass">
+                        <FileText className="size-4" aria-hidden="true" />
                       </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-body font-medium text-ink">
+                          {isMaster ? resume.title : resume.job_title_snapshot ?? resume.title}
+                        </span>
+                        <span className="mt-0.5 block truncate text-small text-ink-3">
+                          {isMaster ? "Master resume" : resume.job_company_snapshot ?? "Tailored for a job"} · edited{" "}
+                          {formatRelativeTime(resume.updated_at)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <EmptyState
               title="No resume yet"
               actions={
                 <>
-                  <Link href="/onboarding/resume" className={buttonVariants({ variant: "primary", size: "sm" })}>Import a file</Link>
-                  <Link href="/onboarding/build" className={buttonVariants({ size: "sm" })}>Build one</Link>
+                  <Link href="/onboarding/resume" className={buttonVariants({ variant: "primary", size: "sm" })}>
+                    Import a file
+                  </Link>
+                  <Link href="/onboarding/build" className={buttonVariants({ size: "sm" })}>
+                    Build one
+                  </Link>
                 </>
               }
             >
               Scans and tailoring start from a master resume. Import a PDF or Word file, or build one step by step.
             </EmptyState>
           )}
-          <div className="mt-auto border-t border-line px-4 py-2.5">
+          <div className="mt-auto border-t border-line bg-sunken/40 px-5 py-2.5">
             <Link href="/new" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              <Plus aria-hidden /> Tailor a resume to a job
+              <Plus aria-hidden="true" /> Tailor a resume to a job
             </Link>
           </div>
         </Panel>

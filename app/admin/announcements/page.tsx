@@ -36,8 +36,8 @@ export default async function AnnouncementsPage({ searchParams }: PageProps<"/ad
             <td className="min-w-48 max-w-lg whitespace-pre-wrap wrap-anywhere">{row.body}</td>
             <td className="capitalize">{row.level}</td>
             <td><Badge tone={status === "Active" ? "add" : status === "Scheduled" ? "query" : "neutral"}>{status}</Badge></td>
-            <td className="whitespace-nowrap">{dateTime(row.starts_at)}</td>
-            <td className="whitespace-nowrap">{dateTime(row.ends_at)}</td>
+            <td className="whitespace-nowrap font-mono text-small text-ink-2 tabular">{dateTime(row.starts_at)}</td>
+            <td className="whitespace-nowrap font-mono text-small text-ink-2 tabular">{dateTime(row.ends_at)}</td>
             <td>{status !== "Ended" && (
               <ActionForm action={endAnnouncement} fields={{ id: row.id }} label={status === "Scheduled" ? "Cancel schedule" : "End announcement"}
                 variant="danger" confirmation={status === "Scheduled" ? "Cancel this scheduled announcement." : "Remove this announcement from the signed-in banner."} />

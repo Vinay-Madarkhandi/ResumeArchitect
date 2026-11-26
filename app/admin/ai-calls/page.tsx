@@ -13,9 +13,13 @@ export default async function AiCallsPage() {
         {failures.length === 0 && <EmptyRow columns={5}>No failed AI calls.</EmptyRow>}
         {failures.map((failure) => (
           <tr key={failure.id}>
-            <td className="whitespace-nowrap">{dateTime(failure.at)}</td>
-            <td>{failure.kind}</td><td><Badge tone="del">{failure.error ?? "Unknown"}</Badge></td>
-            <td>{failure.model}</td><td className="whitespace-nowrap font-mono">{failure.latency} ms</td>
+            <td className="whitespace-nowrap font-mono text-small text-ink-2 tabular">{dateTime(failure.at)}</td>
+            <td className="font-medium text-ink">{failure.kind}</td>
+            <td>
+              <Badge tone="del">{failure.error ?? "Unknown"}</Badge>
+            </td>
+            <td className="font-mono text-small text-ink-2">{failure.model}</td>
+            <td className="whitespace-nowrap font-mono text-small text-ink tabular">{failure.latency} ms</td>
           </tr>
         ))}
       </DataTable>

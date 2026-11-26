@@ -14,8 +14,10 @@ import { cn } from "@/lib/cn";
 
 const linkClass = (active: boolean) =>
   cn(
-    "relative inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-body text-ink-3 transition-colors hover:text-ink",
-    active && "text-ink after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brass",
+    "relative inline-flex h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-body font-medium transition-[background-color,color] duration-150 xl:px-3",
+    active
+      ? "text-ink after:absolute after:inset-x-2.5 after:-bottom-[10px] after:h-[2px] after:rounded-full after:bg-brass xl:after:inset-x-3"
+      : "text-ink-2 hover:bg-hover/70 hover:text-ink",
   );
 
 /** Closes a disclosure on Escape (returning focus), on a click outside, and when focus leaves it. */
@@ -53,7 +55,7 @@ function AreaMenu({ area, pathname }: { area: Extract<NavArea, { children: reado
   return (
     <div
       ref={region}
-      className="relative"
+      className="relative flex items-center"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -68,12 +70,12 @@ function AreaMenu({ area, pathname }: { area: Extract<NavArea, { children: reado
         className={linkClass(active)}
       >
         {area.label}
-        <ChevronDown className={cn("size-3.5 transition-transform duration-150", open && "rotate-180")} aria-hidden />
+        <ChevronDown className={cn("size-3.5 text-ink-3 transition-transform duration-150", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open && (
         <ul
           id={panelId}
-          className="absolute left-0 top-full z-50 mt-2.5 w-72 rounded-md border border-line bg-raised p-1 shadow-pop"
+          className="surface-elevated panel-in absolute left-0 top-full z-50 mt-2 w-72 border-line-strong p-1.5"
         >
           {area.children.map((leaf) => {
             const here = pathname === leaf.href || pathname.startsWith(`${leaf.href}/`);
@@ -84,15 +86,15 @@ function AreaMenu({ area, pathname }: { area: Extract<NavArea, { children: reado
                   aria-current={here ? "page" : undefined}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "block rounded-sm px-2.5 py-2 hover:bg-hover focus-visible:bg-hover",
+                    "block cursor-pointer rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-hover focus-visible:bg-hover",
                     here && "bg-hover",
                   )}
                 >
-                  <span className="flex items-center gap-2 text-body text-ink">
+                  <span className="flex items-center gap-2 text-body font-medium text-ink">
                     {leaf.label}
-                    {here && <span className="size-1.5 rounded-full bg-brass" aria-hidden />}
+                    {here && <span className="size-1.5 rounded-full bg-brass" aria-hidden="true" />}
                   </span>
-                  <span className="block text-label text-ink-3">{leaf.hint}</span>
+                  <span className="mt-0.5 block text-label text-ink-3">{leaf.hint}</span>
                 </Link>
               </li>
             );
@@ -117,8 +119,8 @@ function MobileMenu({ areas, pathname }: { areas: readonly NavArea[]; pathname: 
 
   const rowClass = (here: boolean) =>
     cn(
-      "flex min-h-11 items-center gap-2 rounded-md px-3 text-lead text-ink-2 hover:bg-hover hover:text-ink",
-      here && "bg-hover text-ink",
+      "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-lead text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink",
+      here && "bg-hover font-medium text-ink",
     );
 
   return (
@@ -130,24 +132,24 @@ function MobileMenu({ areas, pathname }: { areas: readonly NavArea[]; pathname: 
         aria-controls={open ? panelId : undefined}
         aria-label="Menu"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-md p-2 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
       >
-        {open ? <X className="size-4" aria-hidden /> : <MenuIcon className="size-4" aria-hidden />}
+        {open ? <X className="size-4" aria-hidden="true" /> : <MenuIcon className="size-4" aria-hidden="true" />}
       </button>
       {open && (
         <div
           id={panelId}
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-line bg-ground px-3 pb-4 pt-3 shadow-pop"
+          className="surface-elevated panel-in absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto rounded-t-none border-x-0 border-t-0 border-line-strong bg-panel px-4 pb-5 pt-3"
         >
           <Link href="/scan" onClick={close} className={cn(buttonVariants({ variant: "primary", size: "lg" }), "mb-3 w-full sm:hidden")}>
-            <ScanSearch aria-hidden /> Scan a resume
+            <ScanSearch aria-hidden="true" /> Scan a resume
           </Link>
           <nav aria-label="Main" className="mx-auto max-w-6xl">
             <ul className="flex flex-col gap-0.5">
               {areas.map((area) =>
                 area.children ? (
-                  <li key={area.id} className="my-1 border-y border-line py-2">
-                    <p className="px-3 pb-1 text-small font-medium text-ink-3">{area.label}</p>
+                  <li key={area.id} className="my-1.5 border-y border-line py-2">
+                    <p className="px-3 pb-1 text-label font-medium uppercase tracking-[0.06em] text-ink-3">{area.label}</p>
                     <ul className="flex flex-col gap-0.5">
                       {area.children.map((leaf) => {
                         const here = pathname === leaf.href || pathname.startsWith(`${leaf.href}/`);
@@ -155,7 +157,7 @@ function MobileMenu({ areas, pathname }: { areas: readonly NavArea[]; pathname: 
                           <li key={leaf.href}>
                             <Link href={leaf.href} onClick={close} aria-current={here ? "page" : undefined} className={rowClass(here)}>
                               {leaf.label}
-                              {here && <span className="ml-auto size-1.5 rounded-full bg-brass" aria-hidden />}
+                              {here && <span className="ml-auto size-1.5 rounded-full bg-brass" aria-hidden="true" />}
                             </Link>
                           </li>
                         );
@@ -171,7 +173,7 @@ function MobileMenu({ areas, pathname }: { areas: readonly NavArea[]; pathname: 
                       className={rowClass(owns(area, pathname))}
                     >
                       {area.label}
-                      {owns(area, pathname) && <span className="ml-auto size-1.5 rounded-full bg-brass" aria-hidden />}
+                      {owns(area, pathname) && <span className="ml-auto size-1.5 rounded-full bg-brass" aria-hidden="true" />}
                     </Link>
                   </li>
                 ),
@@ -196,17 +198,10 @@ export function AppHeader({ email, admin = false }: { email: string; admin?: boo
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ground/90 backdrop-blur-md">
-      <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <Logo href="/dashboard" />
-          <span className="hidden items-center gap-1.5 rounded-full border border-line bg-raised/70 px-2.5 py-0.5 text-[11px] font-mono text-ink-3 md:inline-flex">
-            <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>ATS Engine</span>
-          </span>
-        </div>
+    <header className="sticky top-0 z-40 h-14 border-b border-line bg-ground/90 backdrop-blur-md">
+      <div className="relative mx-auto flex h-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <Logo href="/dashboard" />
         <nav aria-label="Main" className="ml-2 hidden items-center gap-0.5 lg:flex">
-
           {areas.map((area) =>
             area.children ? (
               <AreaMenu key={area.id} area={area} pathname={pathname} />
@@ -223,22 +218,25 @@ export function AppHeader({ email, admin = false }: { email: string; admin?: boo
           )}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
-          <Link href="/scan" className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mr-1.5 hidden sm:inline-flex")}>
-            <ScanSearch aria-hidden />
+          <Link href="/scan" className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mr-1 hidden sm:inline-flex")}>
+            <ScanSearch aria-hidden="true" />
             <span>
               Scan<span className="hidden xl:inline"> a resume</span>
             </span>
           </Link>
           <ThemeToggle />
           <Menu>
-            <MenuTrigger className="rounded-md p-2 text-ink-3 transition-colors hover:bg-hover hover:text-ink" aria-label="Account">
-              <UserRound className="size-4" />
+            <MenuTrigger
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink"
+              aria-label="Account"
+            >
+              <UserRound className="size-4" aria-hidden="true" />
             </MenuTrigger>
             <MenuContent>
-              <MenuLabel className="max-w-56 truncate">{email}</MenuLabel>
+              <MenuLabel className="max-w-56 truncate font-mono text-label">{email}</MenuLabel>
               <MenuSeparator />
               <MenuItem onSelect={leaveAccount}>
-                <LogOut /> Sign out
+                <LogOut aria-hidden="true" /> Sign out
               </MenuItem>
             </MenuContent>
           </Menu>

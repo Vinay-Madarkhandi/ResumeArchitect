@@ -20,36 +20,34 @@ export default async function CoverLetterReportPage({ params }: PageProps<"/cove
   if (!scan || !report.success) notFound();
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="grid min-w-0 gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
         <div>
-          <Link href="/cover-letter" className="inline-flex items-center gap-1.5 text-small text-ink-3 hover:text-ink">
-            <ArrowLeft className="size-3.5" aria-hidden /> Cover letter scan
+          <Link href="/cover-letter" className={buttonVariants({ variant: "ghost", className: "min-h-11 px-2 sm:min-h-9" })}>
+            <ArrowLeft aria-hidden="true" /> Cover letter scan
           </Link>
-          <h1 className="mt-2 text-page font-semibold tracking-[-0.015em]">{scan.target_label}</h1>
+          <h1 className="mt-2 text-page font-semibold tracking-[-0.02em] wrap-anywhere text-ink">{scan.target_label}</h1>
           <p className="mt-1.5 text-body text-ink-2">Scanned {formatRelativeTime(scan.created_at)}.</p>
         </div>
         {scan.resume_id && (
-          <div className="flex gap-2">
-            <Link href={`/resumes/${scan.resume_id}?view=letter`} className={buttonVariants({ size: "sm" })}>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/resumes/${scan.resume_id}?view=letter`} className={buttonVariants({ className: "min-h-11 sm:min-h-9" })}>
               <PenLine aria-hidden /> Edit the letter
             </Link>
-            <Link href={`/cover-letter?application=${scan.resume_id}`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
+            <Link href={`/cover-letter?application=${scan.resume_id}`} className={buttonVariants({ className: "min-h-11 sm:min-h-9", variant: "ghost" })}>
               <RefreshCw aria-hidden /> Scan again
             </Link>
           </div>
         )}
-      </div>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-8">
-          <CheckList title="Letter checks" checks={report.data.checks} />
-          <KeywordList hits={report.data.keywords} />
-          <section aria-labelledby="letter-heading">
-            <h2 id="letter-heading" className="text-small font-medium text-ink-2">
-              The letter{report.data.cliches.length > 0 && <span className="font-normal text-ink-3"> · clichés struck through</span>}
+      </header>
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid min-w-0 gap-4">
+          <section aria-labelledby="letter-heading" className="surface-card min-w-0 p-4 sm:p-5">
+            <h2 id="letter-heading" className="border-b border-line pb-3 text-title font-semibold tracking-[-0.015em] text-ink">
+              The letter{report.data.cliches.length > 0 && <span className="ml-2 inline-block text-small font-normal text-ink-3">Clichés struck through</span>}
             </h2>
-            <div className="mt-2 rounded-lg border border-line bg-panel px-5 py-4">
-              <p className="whitespace-pre-line text-body text-ink-2">
+            <div className="mt-4 rounded-lg border border-line bg-sunken p-4 sm:px-6">
+              <p className="max-w-prose whitespace-pre-wrap text-body wrap-anywhere text-ink">
                 {clicheSpans(scan.letter, report.data.cliches).map((span, i) =>
                   span.cliche ? (
                     <del key={i} title="Cliché" className="rounded-[2px] bg-del-soft text-del decoration-del decoration-[1.5px]">
@@ -62,6 +60,8 @@ export default async function CoverLetterReportPage({ params }: PageProps<"/cove
               </p>
             </div>
           </section>
+          <CheckList title="Letter checks" checks={report.data.checks} />
+          <KeywordList hits={report.data.keywords} />
         </div>
         <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
           <ScoreCard score={report.data.score} label="Letter match" context={`${report.data.words} words`} />

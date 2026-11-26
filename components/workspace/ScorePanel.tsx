@@ -27,7 +27,9 @@ export function ScorePanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <MatchRateFigure rate={now.matchRate} target={now.verdict.target} size="md" />
+      <div className="rounded-lg border border-line bg-sunken p-3.5">
+        <MatchRateFigure rate={now.matchRate} target={now.verdict.target} size="md" />
+      </div>
       <div>
         <h3 className="mb-3 text-small font-medium text-ink-2">Score breakdown</h3>
         <Breakdown components={now.breakdown} baseline={before.breakdown} />
@@ -57,7 +59,7 @@ export function ScorePanel({
       )}
 
       <details>
-        <summary className="cursor-pointer text-small font-medium text-ink-2">ATS readability</summary>
+        <summary className="min-h-11 cursor-pointer rounded-md border-t border-line px-2 py-2.5 text-small font-medium text-ink-2 hover:bg-hover lg:min-h-9">ATS readability</summary>
         <div className="mt-2"><CheckList checks={[...now.searchability, ...now.formatting]} /></div>
       </details>
     </div>
@@ -106,7 +108,8 @@ function SkillGroup({
                 <button
                   type="button"
                   onClick={() => onAddSkill(s.term)}
-                  className="flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-label text-ink-3 transition-colors hover:bg-hover hover:text-ink"
+                  className="flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-line px-2 text-label font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+                  aria-label={`Add to skills: ${s.term}`}
                   title={`Add ${s.term} to your skills. Only if it's true.`}
                 >
                   <Plus className="size-3" aria-hidden /> I have this
@@ -130,12 +133,12 @@ export function ScoreLockup({ job, before, now }: { job: JobAnalysis; before: nu
         {job.company && <span className="text-ink-3"> · {job.company}</span>}
       </p>
       <div className="mt-3 flex items-end gap-4">
-        <p className="font-mono text-[26px] leading-none text-ink-3 line-through decoration-del/70 decoration-1 tabular" aria-label={`Original score ${before}`}>
-          {before}
+        <p className="font-mono text-title leading-none text-ink-3 line-through decoration-del/70 decoration-1 tabular" aria-label={`Original score ${before}`}>
+          {before}%
         </p>
         <div className="flex flex-col items-start">
-          <p className="font-mono text-[40px] font-medium leading-none text-ink tabular" aria-live="polite" aria-label={`Current score ${now}`}>
-            {now}
+          <p className="font-mono text-page font-medium leading-none text-ink tabular" aria-live="polite" aria-label={`Current score ${now}`}>
+            {now}%
           </p>
           <span className="mt-1.5 h-0.5 w-full rounded-full bg-brass" aria-hidden />
         </div>

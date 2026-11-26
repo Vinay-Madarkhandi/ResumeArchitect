@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Check, CircleAlert, Mic, MicOff, Minus } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Textarea } from "@/components/ui/Field";
-import { ANSWER_WORDS, RUBRIC } from "@/lib/career/interview";
-import { partPoints, wordCount } from "@/lib/career/score";
+import { Field, Textarea } from "@/components/ui/Field";
+import { ANSWER_WORDS } from "@/lib/career/interview";
+import { wordCount } from "@/lib/career/score";
 import type { AnswerFeedback, InterviewQuestion } from "@/lib/schemas/career";
+import { AnswerRubric, ScoreBreakdown } from "./Report";
 import { useCareerPost } from "./useCareerPost";
 
 export interface Attempt {
@@ -73,7 +74,7 @@ function Dictate({ onText }: { onText: (text: string) => void }) {
   }
 
   return (
-    <Button size="sm" variant="ghost" onClick={toggle} aria-pressed={listening}>
+    <Button variant="ghost" className="min-h-11 sm:min-h-9" onClick={toggle} aria-pressed={listening}>
       {listening ? <MicOff aria-hidden /> : <Mic aria-hidden />} {listening ? "Stop dictating" : "Dictate"}
     </Button>
   );
@@ -81,15 +82,12 @@ function Dictate({ onText }: { onText: (text: string) => void }) {
 
 function Feedback({ feedback, earlier }: { feedback: AnswerFeedback; earlier: number[] }) {
   return (
-    <div className="mt-4 grid gap-5 border-t border-line pt-4 sm:grid-cols-[10rem_1fr]">
+    <div className="mt-4 grid min-w-0 gap-4 rounded-lg border border-line bg-sunken p-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:p-4">
       <div>
         <p className="text-small text-ink-2">Answer score</p>
-        <div className="mt-2 inline-flex flex-col items-start">
-          <p className="font-mono text-[40px] font-medium leading-none text-ink tabular" aria-label={`Answer score ${feedback.score.total} of 100`}>
-            {feedback.score.total}
-          </p>
-          <span className="mt-1.5 h-0.5 w-full rounded-full bg-brass" aria-hidden />
-        </div>
+        <p className="mt-1 font-mono text-page font-medium text-ink tabular">
+          {feedback.score.total} <span className="text-small text-ink-3">/ 100</span>
+        </p>
         {earlier.length > 0 && (
           <p className="mt-2 text-label text-ink-3">
             Earlier: <span className="font-mono tabular">{earlier.join(", ")}</span>
@@ -97,23 +95,7 @@ function Feedback({ feedback, earlier }: { feedback: AnswerFeedback; earlier: nu
         )}
       </div>
       <div className="flex flex-col gap-4">
-        <ul className="flex flex-col gap-2.5">
-          {feedback.score.parts.map((p) => (
-            <li key={p.id}>
-              <div className="flex items-baseline justify-between gap-3 text-small">
-                <span className="text-ink">{p.label}</span>
-                <span className="font-mono text-ink-2 tabular">
-                  {partPoints(p)}
-                  <span className="text-ink-3">/{Math.round(p.weight * 100)}</span>
-                </span>
-              </div>
-              <div className="relative mt-1 h-1 rounded-full bg-sunken" aria-hidden>
-                <span className="absolute inset-y-0 left-0 rounded-full bg-brass" style={{ width: `${p.ratio * 100}%` }} />
-              </div>
-              <p className="mt-0.5 text-label text-ink-3">{p.detail}</p>
-            </li>
-          ))}
-        </ul>
+        <ScoreBreakdown score={feedback.score} />
         {feedback.rating.strengths.length > 0 && (
           <div>
             <h4 className="text-small font-medium text-ink-2">What works</h4>
@@ -157,30 +139,29 @@ function QuestionCard({ sessionId, question, attempts, hasKey }: { sessionId: st
   }
 
   return (
-    <article aria-labelledby={headingId} className="rounded-lg border border-line bg-panel p-4">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {question.requirement && <Badge>{question.requirement}</Badge>}
-        {latest && <Badge tone="add">Practiced</Badge>}
-      </div>
-      <h3 id={headingId} className="mt-2 text-lead font-medium text-ink">
+    <article aria-labelledby={headingId} className="surface-card min-w-0 p-4 sm:p-5">
+      <h3 id={headingId} className="text-lead font-semibold wrap-anywhere text-ink">
         {question.question}
       </h3>
-      <p className="mt-1.5 text-small text-ink-3">
-        <span className="text-ink-2">Assessing:</span> {question.assessing}
-      </p>
-      <div className="mt-4 flex flex-col gap-2">
-        <label htmlFor={`${headingId}-answer`} className="text-small font-medium text-ink-2">
-          Your answer
-        </label>
-        <Textarea id={`${headingId}-answer`} rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+      {(question.requirement || latest) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {question.requirement && <Badge className="max-w-full whitespace-normal wrap-anywhere">{question.requirement}</Badge>}
+          {latest && <Badge tone="add"><Check aria-hidden="true" /> Practiced</Badge>}
+        </div>
+      )}
+      <p className="mt-2 text-small wrap-anywhere text-ink-2">{question.assessing}</p>
+      <div className="mt-4 grid min-w-0 gap-2">
+        <Field
+          label="Your answer"
+          hint={<><span className="font-mono tabular">{words}</span> words · aim for {ANSWER_WORDS.min}–{ANSWER_WORDS.max}</>}
+        >
+          {(props) => <Textarea {...props} rows={5} value={answer} onChange={(event) => setAnswer(event.target.value)} />}
+        </Field>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="primary" onClick={submit} loading={busy} disabled={!hasKey || !answer.trim()}>
-            {busy ? "Rating…" : latest ? "Get new feedback" : "Get feedback"}
+          <Button variant="primary" className="min-h-11 sm:min-h-9" onClick={submit} loading={busy} disabled={!hasKey || !answer.trim()}>
+            Get feedback
           </Button>
           <Dictate onText={(text) => setAnswer((a) => (a.trim() ? `${a.trimEnd()} ${text}` : text))} />
-          <span className="ml-auto text-label text-ink-3">
-            <span className="font-mono tabular">{words}</span> words · aim for {ANSWER_WORDS.min}–{ANSWER_WORDS.max}
-          </span>
         </div>
         {error && (
           <p role="alert" className="flex gap-2 text-small text-danger">
@@ -205,15 +186,15 @@ export function InterviewPractice({
   hasKey: boolean;
 }) {
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="flex min-w-0 flex-col gap-8">
+    <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="grid min-w-0 gap-6">
         {CATEGORIES.map((c) => {
           const items = questions.filter((q) => q.category === c.id);
           if (!items.length) return null;
           return (
             <section key={c.id} aria-labelledby={`cat-${c.id}`} className="flex flex-col gap-3">
-              <h2 id={`cat-${c.id}`} className="flex items-baseline gap-2 text-title font-semibold">
-                {c.label} <span className="font-mono text-small font-normal text-ink-3 tabular">{items.length}</span>
+              <h2 id={`cat-${c.id}`} className="flex items-baseline gap-2 border-b border-line pb-2 text-title font-semibold tracking-[-0.015em] text-ink">
+                {c.label} <Badge className="font-mono tabular" aria-hidden="true">{items.length}</Badge>
               </h2>
               {items.map((q) => (
                 <QuestionCard key={q.id} sessionId={sessionId} question={q} attempts={attempts.filter((a) => a.questionId === q.id)} hasKey={hasKey} />
@@ -222,23 +203,7 @@ export function InterviewPractice({
           );
         })}
       </div>
-      <aside aria-labelledby="rubric-heading" className="flex flex-col gap-3 order-first lg:order-none lg:sticky lg:top-20 lg:self-start">
-        <h2 id="rubric-heading" className="text-small font-medium text-ink-2">How answers are scored</h2>
-        <ul className="flex flex-col rounded-lg border border-line bg-panel px-4">
-          {RUBRIC.map((r) => (
-            <li key={r.id} className="border-t border-line py-2.5 first:border-t-0">
-              <p className="flex items-baseline justify-between gap-3 text-small text-ink">
-                {r.label} <span className="font-mono text-label text-ink-3 tabular">{r.weight}</span>
-              </p>
-              <p className="text-label text-ink-3">{r.describe}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="text-small text-ink-3">
-          Gemini rates structure, specificity and relevance. The points, the number check and the length are counted in
-          code from those ratings, so the rubric is the same for every answer.
-        </p>
-      </aside>
+      <AnswerRubric sticky />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ClipboardCopy, HelpCircle, PenLine } from "lucide-react";
+import { ChevronRight, ClipboardCopy, HelpCircle, PenLine } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Field, Textarea } from "@/components/ui/Field";
@@ -14,9 +14,9 @@ import { useCareerPost } from "./useCareerPost";
 function Flags({ flags }: { flags: ChangeFlag[] }) {
   if (!flags.length) return null;
   return (
-    <div className="mt-2 flex flex-col gap-1.5 rounded-md bg-query-soft px-3 py-2">
+    <div className="mt-2 flex flex-col gap-1.5 rounded-md border border-query/25 bg-query-soft px-3 py-2">
       {flags.map((f) => (
-        <p key={f.value} className="flex gap-2 text-label text-ink">
+        <p key={f.value} className="flex gap-2 text-small wrap-anywhere text-ink">
           <HelpCircle className="mt-px size-3.5 shrink-0 text-query" aria-hidden /> {f.message}
         </p>
       ))}
@@ -28,7 +28,7 @@ function Copy({ text, what }: { text: string; what: string }) {
   const toast = useToast();
   return (
     <Button
-      size="sm"
+      className="min-h-11 justify-self-start sm:min-h-9"
       variant="ghost"
       aria-label={`Copy ${what}`}
       onClick={() =>
@@ -48,8 +48,11 @@ function ReviewDraft({ text, what, maxLength }: { text: string; what: string; ma
   const [confirmed, setConfirmed] = useState(false);
   const ready = edited.trim() && !hasUnverifiedClaim(edited) && confirmed;
   return (
-    <details className="mt-3">
-      <summary className="cursor-pointer text-small text-brass">Review and edit {what}</summary>
+    <details className="group mt-3">
+      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md text-small font-medium text-brass hover:underline sm:min-h-9 [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 shrink-0 transition-transform duration-150 group-open:rotate-90" aria-hidden="true" />
+        Review and edit {what}
+      </summary>
       <div className="mt-2 grid gap-2">
         <Field label={`Edit ${what}`}>
           {(props) => (
@@ -57,8 +60,8 @@ function ReviewDraft({ text, what, maxLength }: { text: string; what: string; ma
               onChange={(event) => { setEdited(event.target.value); setConfirmed(false); }} />
           )}
         </Field>
-        <label className="flex items-center gap-2 text-small">
-          <input type="checkbox" className="accent-brass" checked={confirmed}
+        <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-small sm:min-h-9">
+          <input type="checkbox" className="size-4 shrink-0 cursor-pointer accent-brass disabled:cursor-default" checked={confirmed}
             disabled={!edited.trim() || hasUnverifiedClaim(edited)} onChange={(event) => setConfirmed(event.target.checked)} />
           I verified the details in this draft
         </label>
@@ -90,15 +93,15 @@ export function LinkedInSuggestions({ reviewId, initial, hasKey }: { reviewId: s
     );
 
   return (
-    <section aria-labelledby="suggestions-heading" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="suggestions-heading" className="text-title font-semibold">Suggested rewrites</h2>
-        <Button size="sm" variant={suggestions ? "secondary" : "primary"} onClick={suggest} loading={busy} disabled={!hasKey}>
+    <section aria-labelledby="suggestions-heading" className="surface-card grid min-w-0 gap-4 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <h2 id="suggestions-heading" className="text-title font-semibold tracking-[-0.015em] text-ink">Suggested rewrites</h2>
+        <Button className="h-auto min-h-11 whitespace-normal py-1 sm:min-h-9" variant={suggestions ? "secondary" : "primary"} onClick={suggest} loading={busy} disabled={!hasKey}>
           <PenLine aria-hidden /> {busy ? "Writing…" : suggestions ? "Write new drafts" : "Suggest headline and About"}
         </Button>
       </div>
       <p className="text-small text-ink-3">
-        Drafted from your resume. Replace verification placeholders with details you can confirm.
+        Your drafts use details from your resume. Review flagged claims before copying.
       </p>
       {error && <p role="alert" className="text-small text-danger">{error}</p>}
       {suggestions && (
@@ -107,9 +110,9 @@ export function LinkedInSuggestions({ reviewId, initial, hasKey }: { reviewId: s
             <h3 className="text-small font-medium text-ink-2">Headlines</h3>
             <ul className="mt-2 flex flex-col gap-2">
               {suggestions.headlines.map((h, index) => (
-                <li key={`${draftVersion}-${index}`} className="rounded-lg border border-line bg-panel px-4 py-3">
-                  <div className="flex items-start gap-3">
-                    <p className="flex-1 text-body text-ink">{h.text}</p>
+                <li key={`${draftVersion}-${index}`} className="rounded-lg border border-line bg-sunken px-3 py-3 sm:px-4">
+                  <div className="flex flex-wrap items-start gap-2">
+                    <p className="min-w-0 flex-1 basis-44 text-body wrap-anywhere text-ink">{h.text}</p>
                     {verify(h.flags)}
                     {!h.flags.length && !hasUnverifiedClaim(h.text) && <Copy text={h.text} what="headline" />}
                   </div>
@@ -128,8 +131,8 @@ export function LinkedInSuggestions({ reviewId, initial, hasKey }: { reviewId: s
                 {!suggestions.about.flags.length && !hasUnverifiedClaim(suggestions.about.text) && <Copy text={suggestions.about.text} what="About section" />}
               </div>
             </div>
-            <div className="mt-2 rounded-lg border border-line bg-panel px-4 py-3">
-              <p className="whitespace-pre-line text-body text-ink">{suggestions.about.text}</p>
+            <div className="mt-2 rounded-lg border border-line bg-sunken px-3 py-3 sm:px-4">
+              <p className="whitespace-pre-line text-body wrap-anywhere text-ink">{suggestions.about.text}</p>
               <Flags flags={suggestions.about.flags} />
               {(suggestions.about.flags.length > 0 || hasUnverifiedClaim(suggestions.about.text)) && (
                 <ReviewDraft key={draftVersion} text={suggestions.about.text} what="About section" maxLength={2600} />

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw, ScanText } from "lucide-react";
 import { loadReportTarget, saveWorkspaceScan } from "@/app/actions/scans";
 import { AtsNote } from "@/components/scan/AtsNote";
 import { Breakdown, CheckList, MatchRateFigure, PredictedSkills, SkillStatusMark } from "@/components/scan/reportParts";
@@ -25,7 +25,7 @@ function Skills({ title, skills, onInsert, insertLabel }: {
   const found = skills.filter((skill) => skill.status === "found").length;
   return (
     <details open={found < skills.length}>
-      <summary className="cursor-pointer text-body font-medium text-ink">{title} <span className="font-mono text-label text-ink-3">{found}/{skills.length}</span></summary>
+      <summary className="min-h-11 cursor-pointer rounded-md px-2 py-2.5 text-body font-medium text-ink hover:bg-hover lg:min-h-9 lg:py-2">{title} <span className="font-mono text-label text-ink-3">{found}/{skills.length}</span></summary>
       {skills.length ? (
         <ul className="mt-2 divide-y divide-line">
           {skills.map((skill) => (
@@ -115,14 +115,14 @@ export function PowerEdit({ active, doc, resumeId, jobs, initialJobId, initialTa
   if (!active) return null;
 
   return (
-    <section aria-label="Power Edit" className="grid gap-5 p-4">
+    <section aria-label="Power Edit" className="grid min-w-0 gap-4 border-b border-line p-4">
       <div>
-        <h2 className="text-lead font-semibold">Power Edit</h2>
+        <h2 className="flex items-center gap-2 text-lead font-semibold text-ink"><ScanText className="size-4 text-brass" aria-hidden /> Power Edit</h2>
         <p className="text-small text-ink-2">Your match rate updates as you edit.</p>
       </div>
       <Field label="Compare with a job">
         {(props) => (
-          <Select {...props} value={selected} onChange={(event) => void choose(event.target.value)} disabled={busy || saving}>
+          <Select {...props} className="h-11 lg:h-9" value={selected} onChange={(event) => void choose(event.target.value)} disabled={busy || saving}>
             <option value="">Choose a posting</option>
             {jobs.map((job) => <option key={job.id} value={job.id}>{job.title}{job.company && ` · ${job.company}`}</option>)}
           </Select>
@@ -131,12 +131,12 @@ export function PowerEdit({ active, doc, resumeId, jobs, initialJobId, initialTa
       {!target && selected && !busy && (
         <Button variant="secondary" onClick={() => void choose(selected)}>Load match report</Button>
       )}
-      {!selected && <Link href={`/scan?resume=${resumeId}`} className="text-small text-brass hover:underline">Scan against a new posting</Link>}
+      {!selected && <Link href={`/scan?resume=${resumeId}`} className="inline-flex min-h-11 cursor-pointer items-center text-small text-brass hover:underline lg:min-h-9">Scan against a new posting</Link>}
       {busy && <p role="status" className="text-small text-ink-2">Reading job posting…</p>}
-      {error && <p role="alert" className="text-small text-danger">{error} <Link href="/settings" className="text-brass hover:underline">Settings</Link></p>}
+      {error && <p role="alert" className="text-small text-danger">{error} <Link href="/settings" className="cursor-pointer text-brass hover:underline">Settings</Link></p>}
       {target && report && (
         <>
-          <div className="rounded-lg border border-line bg-panel p-3.5" aria-live="polite">
+          <div className="rounded-lg border border-line bg-sunken p-3.5" aria-live="polite">
             <MatchRateFigure rate={report.matchRate} target={report.verdict.target} size="md" />
           </div>
           <Button variant="primary" loading={saving} onClick={() => void rescan()}><RefreshCw aria-hidden /> Save a new scan</Button>
@@ -159,8 +159,8 @@ export function PowerEdit({ active, doc, resumeId, jobs, initialJobId, initialTa
 
 function Details({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="border-t border-line pt-3">
-      <summary className="cursor-pointer text-body font-medium">{title}</summary>
+    <details className="border-t border-line pt-1">
+      <summary className="min-h-11 cursor-pointer rounded-md px-2 py-2.5 text-body font-medium text-ink hover:bg-hover lg:min-h-9 lg:py-2">{title}</summary>
       <div className="mt-3">{children}</div>
     </details>
   );

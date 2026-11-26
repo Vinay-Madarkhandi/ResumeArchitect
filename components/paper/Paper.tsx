@@ -17,7 +17,6 @@ export function Paper({
 }) {
   return (
     <div className="relative mx-auto w-full flex justify-center group/sheet">
-      {/* Corner Crop Marks for authentic Sejda drafting table feel */}
       <div
         data-template={template}
         style={templateStyle(TEMPLATES[template])}
@@ -28,13 +27,13 @@ export function Paper({
         )}
       >
         {/* Top-left corner tick */}
-        <span aria-hidden className="pointer-events-none absolute -left-2.5 -top-2.5 size-2 border-b border-r border-neutral-400/40" />
+        <span aria-hidden className="pointer-events-none absolute -left-2.5 -top-2.5 size-2 border-b border-r border-line-strong" />
         {/* Top-right corner tick */}
-        <span aria-hidden className="pointer-events-none absolute -right-2.5 -top-2.5 size-2 border-b border-l border-neutral-400/40" />
+        <span aria-hidden className="pointer-events-none absolute -right-2.5 -top-2.5 size-2 border-b border-l border-line-strong" />
         {/* Bottom-left corner tick */}
-        <span aria-hidden className="pointer-events-none absolute -bottom-2.5 -left-2.5 size-2 border-t border-r border-neutral-400/40" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-2.5 -left-2.5 size-2 border-t border-r border-line-strong" />
         {/* Bottom-right corner tick */}
-        <span aria-hidden className="pointer-events-none absolute -bottom-2.5 -right-2.5 size-2 border-t border-l border-neutral-400/40" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-2.5 -right-2.5 size-2 border-t border-l border-line-strong" />
 
         {children}
       </div>
@@ -55,7 +54,7 @@ export function Inline({ nodes }: { nodes: InlineNode[] }) {
         const link = marks.find((m) => m.type === "link");
         if (link && link.type === "link") {
           el = (
-            <a href={link.attrs.href} target="_blank" rel="noreferrer">
+            <a className="cursor-pointer" href={link.attrs.href} target="_blank" rel="noreferrer">
               {el}
             </a>
           );

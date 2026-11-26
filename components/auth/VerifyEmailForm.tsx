@@ -34,16 +34,30 @@ export function VerifyEmailForm({ token, changing }: { token: string; changing: 
   return (
     <>
       <AuthHeading title="Verify your email">
-        {changing ? "Confirm that you want to use this email address." : "Choose the password for your account to activate it."}
+        {changing
+          ? "Confirm that you want to use this email address."
+          : "Choose the password for your account to activate it."}
       </AuthHeading>
       <form onSubmit={submit} className="flex flex-col gap-4" data-hydrated={hydrated || undefined}>
         {!changing && (
           <Field label="Password" hint="At least 10 characters.">
-            {(p) => <Input {...p} type="password" autoComplete="new-password" minLength={10} required value={password} onChange={(e) => setPassword(e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                minLength={10}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            )}
           </Field>
         )}
         <FormError>{error}</FormError>
-        <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">Verify email</Button>
+        <Button type="submit" variant="primary" size="lg" loading={pending} className="mt-1 w-full">
+          Verify email
+        </Button>
       </form>
     </>
   );

@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { InterviewPractice } from "@/components/career/InterviewPractice";
 import { KeyMissing } from "@/components/career/Report";
+import { buttonVariants } from "@/components/ui/Button";
 import { requireOnboardedUser } from "@/lib/auth/onboarding";
 import { getInterviewSession, listInterviewAnswers } from "@/lib/data/interview";
 import { getProfileStatus } from "@/lib/data/profiles";
@@ -38,14 +39,14 @@ export default async function InterviewSessionPage({ params }: PageProps<"/inter
   const hasKey = profile?.gemini_key_status === "valid";
 
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <Link href="/interview" className="inline-flex items-center gap-1.5 text-small text-ink-3 hover:text-ink">
-          <ArrowLeft className="size-3.5" aria-hidden /> Interview prep
+    <div className="grid min-w-0 gap-5">
+      <header className="border-b border-line pb-4">
+        <Link href="/interview" className={buttonVariants({ variant: "ghost", className: "min-h-11 px-2 sm:min-h-9" })}>
+          <ArrowLeft aria-hidden="true" /> Interview prep
         </Link>
-        <h1 className="mt-2 text-page font-semibold tracking-[-0.015em]">{session.target_label}</h1>
+        <h1 className="mt-2 text-page font-semibold tracking-[-0.02em] wrap-anywhere text-ink">{session.target_label}</h1>
         <p className="mt-1.5 text-body text-ink-2">Session started {formatRelativeTime(session.created_at)}.</p>
-      </div>
+      </header>
       {!hasKey && <KeyMissing what="rate new practice answers" />}
       <InterviewPractice sessionId={session.id} questions={questions} attempts={attempts} hasKey={hasKey} />
     </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CircleAlert } from "lucide-react";
+import { ArrowRight, CircleAlert, FileText } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field, Textarea } from "@/components/ui/Field";
 import { IDEAL_WORDS } from "@/lib/career/coverLetter";
@@ -21,10 +21,12 @@ export function CoverLetterForm({
   applications,
   hasKey,
   preselect,
+  history,
 }: {
   applications: LetterApplication[];
   hasKey: boolean;
   preselect: string | null;
+  history: ReactNode;
 }) {
   const router = useRouter();
   const [target, setTarget] = useState(() => initialTarget(KINDS, applications, preselect));
@@ -40,45 +42,50 @@ export function CoverLetterForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_21rem]">
-      <div className="flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-panel/75 p-6 shadow-xs backdrop-blur-xs">
+    <form onSubmit={submit} className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="surface-card flex min-w-0 flex-col gap-4 p-4 sm:p-6">
         <Field
-          label="Cover letter draft"
+          label="Cover letter"
           hint={
-            <>
-              <span className="font-mono tabular">{words}</span> words · {IDEAL_WORDS.min}–{IDEAL_WORDS.max} reads best
-            </>
+            <span className="flex flex-wrap justify-between gap-x-2">
+              <span>Aim for {IDEAL_WORDS.min}–{IDEAL_WORDS.max} words.</span>
+              <span><span className="font-mono tabular">{words}</span> words</span>
+            </span>
           }
         >
-          {(props) => <Textarea {...props} rows={16} value={letter} onChange={(e) => setLetter(e.target.value)} placeholder="Dear Hiring Team,&#10;&#10;I am writing to express my strong interest in the role..." className="font-sans text-small leading-relaxed" />}
+          {(props) => <Textarea {...props} rows={16} value={letter} onChange={(e) => setLetter(e.target.value)} placeholder="Paste or write your letter here…" className="min-h-72" />}
         </Field>
         {selected?.letter && selected.letter !== letter && (
-          <Button size="sm" className="self-start" onClick={() => setLetter(selected.letter ?? "")}>
+          <Button variant="ghost" className="h-auto min-h-11 self-start whitespace-normal py-1 text-left sm:min-h-9" onClick={() => setLetter(selected.letter ?? "")}>
+            <FileText aria-hidden="true" />
             Use the letter saved with this application
           </Button>
         )}
       </div>
-      <div className="flex flex-col gap-5 rounded-xl border border-line bg-panel/75 p-6 shadow-xs backdrop-blur-xs h-fit">
-        <TargetPicker kinds={KINDS} applications={applications} hasKey={hasKey} value={target} onChange={setTarget} />
-        {error && (
-          <p role="alert" className="flex gap-2 text-small text-danger">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
+      <aside className="grid min-w-0 gap-4">
+        <div className="surface-card grid min-w-0 gap-4 p-4">
+          <TargetPicker kinds={KINDS} applications={applications} hasKey={hasKey} value={target} onChange={setTarget} />
+          {error && (
+            <p role="alert" className="flex gap-2 text-small text-danger">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
+            </p>
+          )}
+          <Button type="submit" variant="primary" className="min-h-11" loading={busy} disabled={target.kind === "posting" && !hasKey}>
+            {busy ? "Scanning…" : "Scan letter"}
+          </Button>
+          <p className="text-small text-ink-3">
+            Need a draft first?{" "}
+            <Link
+              href={selected ? `/resumes/${selected.id}?view=letter` : "/new"}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1 text-brass hover:underline sm:min-h-9"
+            >
+              {selected ? "Write one from this application" : "Tailor a resume, then write one from it"}
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
           </p>
-        )}
-        <Button type="submit" variant="primary" loading={busy} disabled={target.kind === "posting" && !hasKey}>
-          {busy ? "Scanning…" : "Scan letter"}
-        </Button>
-        <p className="text-small text-ink-3">
-          Need a draft first?{" "}
-          <Link
-            href={selected ? `/resumes/${selected.id}?view=letter` : "/new"}
-            className="inline-flex items-center gap-1 text-brass hover:underline"
-          >
-            {selected ? "Write one from this application" : "Tailor a resume, then write one from it"}
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        </p>
-      </div>
+        </div>
+        {history}
+      </aside>
     </form>
   );
 }

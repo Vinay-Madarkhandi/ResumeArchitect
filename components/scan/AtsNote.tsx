@@ -16,7 +16,7 @@ export function AtsNote({ ats }: { ats: DetectedAts }) {
               {g.sources.length > 0 && (
                 <span className="ml-1.5 inline-flex gap-1.5 text-label">
                   {g.sources.map((url, i) => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer" className="text-brass hover:underline">
+                    <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 cursor-pointer items-center text-brass underline sm:min-h-9">
                       Source{g.sources.length > 1 ? ` ${i + 1}` : ""}
                     </a>
                   ))}

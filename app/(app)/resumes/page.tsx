@@ -4,6 +4,7 @@ import { CircleAlert, FileText, Plus } from "lucide-react";
 import { ApplicationsTable, type ApplicationRow } from "@/components/dashboard/ApplicationsTable";
 import { FailedRun } from "@/components/dashboard/FailedRun";
 import { ResumeActions } from "@/components/dashboard/ResumeActions";
+import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/Button";
 import { requireOnboardedUser } from "@/lib/auth/onboarding";
 import { getProfileStatus } from "@/lib/data/profiles";
@@ -45,25 +46,25 @@ export default async function ResumesPage() {
   });
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-9">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-page font-semibold tracking-[-0.015em]">Resumes</h1>
-          <p className="mt-1.5 max-w-2xl text-body text-ink-2">
+          <h1 className="text-page font-semibold tracking-[-0.02em] text-ink">Resumes</h1>
+          <p className="mt-1.5 max-w-2xl text-body leading-relaxed text-ink-2">
             One master resume to start from, and a tailored copy for each job you apply to. The master is never changed by
             tailoring.
           </p>
         </div>
         <Link href="/new" className={buttonVariants({ variant: "primary" })}>
-          <Plus aria-hidden /> New application
+          <Plus aria-hidden="true" /> New application
         </Link>
       </div>
 
       {keyMissing && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-brass/40 bg-brass-soft px-4 py-3 text-body">
-          <CircleAlert className="size-4 text-brass" aria-hidden />
-          <p className="flex-1 text-ink">Tailoring runs on your Gemini key. Connect one to rewrite a resume for a job.</p>
-          <Link href="/settings" className={buttonVariants({ size: "sm" })}>
+        <div role="status" className="surface-card flex flex-wrap items-center gap-3 border-brass/40 bg-brass-soft/55 px-5 py-3.5 text-body">
+          <CircleAlert className="size-4 shrink-0 text-brass" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-ink">Tailoring runs on your Gemini key. Connect one to rewrite a resume for a job.</p>
+          <Link href="/settings" className={buttonVariants({ variant: "secondary", size: "sm" })}>
             Connect a key
           </Link>
         </div>
@@ -72,17 +73,22 @@ export default async function ResumesPage() {
       {failed && <FailedRun id={failed.id} message={failed.error_message} />}
 
       <section aria-labelledby="master-heading">
-        <h2 id="master-heading" className="mb-3 text-small font-medium text-ink-3">
+        <h2 id="master-heading" className="mb-3 text-label font-medium uppercase tracking-[0.06em] text-ink-3">
           Master resume
         </h2>
         {master ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-panel px-4 py-3.5">
-            <FileText className="hidden size-5 text-ink-3 sm:block" aria-hidden />
+          <div className="surface-card flex flex-wrap items-center gap-x-4 gap-y-3 border-l-2 border-l-brass px-5 py-4">
+            <span className="hidden size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-sunken text-brass sm:flex">
+              <FileText className="size-5" aria-hidden="true" />
+            </span>
             <div className="min-w-0 flex-1 basis-56">
-              <Link href={`/resumes/${master.id}`} className="block truncate text-lead font-medium text-ink hover:underline">
-                {master.title}
-              </Link>
-              <p className="text-small text-ink-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={`/resumes/${master.id}`} className="cursor-pointer truncate text-lead font-semibold text-ink hover:underline">
+                  {master.title}
+                </Link>
+                <Badge tone="brass">Master</Badge>
+              </div>
+              <p className="mt-0.5 text-small text-ink-3">
                 Edited {formatRelativeTime(master.updated_at)}
                 <span className="hidden sm:inline"> · scanned and tailored from here</span>
               </p>
@@ -94,16 +100,16 @@ export default async function ResumesPage() {
               <Link href="/onboarding/resume" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 Replace with a file
               </Link>
-              <Link href={`/resumes/${master.id}`} className={buttonVariants({ size: "sm" })}>
+              <Link href={`/resumes/${master.id}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
                 Edit
               </Link>
               <ResumeActions id={master.id} title={master.title} deletable={false} />
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-dashed border-line-strong px-4 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-line-strong bg-sunken/50 px-5 py-5">
             <p className="text-body text-ink-2">Add the resume you&rsquo;ll scan and tailor from.</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Link href="/onboarding/build" className={buttonVariants({ size: "sm" })}>
                 Build one
               </Link>
@@ -116,18 +122,26 @@ export default async function ResumesPage() {
       </section>
 
       <section aria-labelledby="apps-heading">
-        <h2 id="apps-heading" className="mb-3 text-small font-medium text-ink-3">
-          Tailored for a job <span className="font-mono tabular">· {applications.length}</span>
-        </h2>
+        <div className="mb-3 flex items-center gap-2">
+          <h2 id="apps-heading" className="text-label font-medium uppercase tracking-[0.06em] text-ink-3">
+            Tailored for a job
+          </h2>
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-line bg-sunken px-1.5 font-mono text-label font-medium text-ink-2 tabular">
+            {applications.length}
+          </span>
+        </div>
         {applications.length === 0 ? (
-          <div className="rounded-lg border border-line bg-panel px-6 py-12 text-center">
-            <p className="text-title font-semibold text-ink">Tailor your first application</p>
-            <p className="mx-auto mt-2 max-w-md text-body text-ink-2">
+          <div className="surface-card px-6 py-12 text-center">
+            <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-lg border border-line bg-sunken text-brass">
+              <FileText className="size-5" aria-hidden="true" />
+            </div>
+            <p className="text-title font-semibold tracking-[-0.015em] text-ink">Tailor your first application</p>
+            <p className="mx-auto mt-2 max-w-md text-body leading-relaxed text-ink-2">
               Paste a job post. Gemini reads it, rewrites your resume&rsquo;s lines to fit, checks nothing was invented, and
               shows you every change with its reason. Each one is saved here with its score.
             </p>
             <Link href="/new" className={`${buttonVariants({ variant: "primary" })} mt-6`}>
-              <Plus aria-hidden /> New application
+              <Plus aria-hidden="true" /> New application
             </Link>
           </div>
         ) : (

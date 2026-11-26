@@ -10,7 +10,12 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Is there a limit on scans?",
-    a: <>There is no monthly or lifetime cap. To stop a runaway client from hammering your server, each account is rate-limited to {SCANS_PER_HOUR} scans an hour, and to {RUNS_PER_HOUR} tailoring runs an hour.</>,
+    a: (
+      <>
+        There is no monthly or lifetime cap. To stop a runaway client from hammering your server, each account is
+        rate-limited to {SCANS_PER_HOUR} scans an hour, and to {RUNS_PER_HOUR} tailoring runs an hour.
+      </>
+    ),
   },
   {
     q: "Where is my data stored?",
@@ -48,25 +53,25 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
 
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-line py-24 lg:py-32">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-line py-20 lg:py-28">
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
         <div>
           <DisplayHeading id="faq-title">Questions, answered plainly.</DisplayHeading>
-          <p className="mt-5 max-w-sm text-body text-ink-2">
+          <p className="mt-5 max-w-sm text-body leading-relaxed text-ink-2">
             The short answers on cost, limits, where your data lives and how your key is kept.
           </p>
         </div>
         <div className="border-t border-line">
           {QUESTIONS.map(({ q, a }) => (
             <details key={q} name="faq" className="group border-b border-line">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-lead font-semibold text-ink transition-colors duration-150 hover:text-brass-strong [&::-webkit-details-marker]:hidden">
-                {q}
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-lead font-semibold text-ink transition-colors duration-150 hover:text-brass [&::-webkit-details-marker]:hidden">
+                <span>{q}</span>
                 <Plus
-                  className="size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-out-expo group-open:rotate-45"
-                  aria-hidden
+                  className="size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-out-expo group-open:rotate-45 group-open:text-brass"
+                  aria-hidden="true"
                 />
               </summary>
-              <div className="max-w-[40rem] pb-6 pr-10 text-body text-pretty text-ink-2">{a}</div>
+              <div className="max-w-[40rem] pb-6 pr-8 text-body leading-relaxed text-pretty text-ink-2">{a}</div>
             </details>
           ))}
         </div>

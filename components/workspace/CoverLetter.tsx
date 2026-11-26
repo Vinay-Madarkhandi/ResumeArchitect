@@ -79,6 +79,7 @@ export function CoverLetter({
   }
 
   async function download(format: "pdf" | "docx") {
+    if (needsReview) return;
     const res = await fetch(`/api/resumes/${resumeId}/export`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -96,9 +97,9 @@ export function CoverLetter({
   }
 
   return (
-    <div className="mx-auto flex max-w-[794px] flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="radiogroup" aria-label="Tone" className="inline-flex rounded-md border border-line bg-sunken p-0.5">
+    <div className="mx-auto flex min-w-0 max-w-[794px] flex-col gap-4">
+      <div className="surface-elevated flex flex-wrap items-center gap-2 p-2 [&_button]:min-h-11 lg:[&_button]:min-h-9">
+        <div role="radiogroup" aria-label="Tone" className="inline-flex flex-wrap rounded-md border border-line bg-sunken p-0.5">
           {TONES.map((t) => (
             <button
               key={t.id}
@@ -106,8 +107,8 @@ export function CoverLetter({
               aria-checked={tone === t.id}
               onClick={() => setTone(t.id)}
               className={cn(
-                "h-7 rounded-sm px-3 text-small text-ink-3 transition-colors hover:text-ink",
-                tone === t.id && "bg-raised text-ink shadow-[0_1px_2px_oklch(0%_0_0/0.25)]",
+                "cursor-pointer rounded-sm px-2.5 text-small text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink",
+                tone === t.id && "bg-brass-soft font-medium text-brass",
               )}
             >
               {t.label}
@@ -119,27 +120,27 @@ export function CoverLetter({
           {writing ? "Writing…" : text ? "Rewrite" : "Write cover letter"}
         </Button>
         {text.trim() && (
-          <Button size="sm" onClick={scanLetter} loading={scan.busy} disabled={writing}>
+          <Button size="sm" onClick={scanLetter} loading={scan.busy} disabled={writing || needsReview}>
             <ScanText aria-hidden /> {scan.busy ? "Scanning…" : "Scan letter"}
           </Button>
         )}
-        <span className="ml-auto text-small text-ink-3 tabular" role="status">
+        <span className="ml-auto font-mono text-label text-ink-2 tabular" role="status">
           {words > 0 && `${words} words · `}
           {status === "saved" ? "Saved" : status === "error" ? "Not saved" : "Saving"}
         </span>
         {text && (
           <Menu>
             <MenuTrigger asChild>
-              <Button size="sm">
+              <Button size="sm" disabled={needsReview}>
                 <Download aria-hidden /> Download
               </Button>
             </MenuTrigger>
-            <MenuContent>
+            <MenuContent className="surface-elevated [&_[role=menuitem]]:min-h-11 lg:[&_[role=menuitem]]:min-h-9">
               <MenuItem onSelect={() => void download("pdf")}>
-                <Download /> PDF
+                <Download aria-hidden /> PDF
               </MenuItem>
               <MenuItem onSelect={() => void download("docx")}>
-                <FileText /> Word (.docx)
+                <FileText aria-hidden /> Word (.docx)
               </MenuItem>
               <MenuItem
                 onSelect={() =>
@@ -149,14 +150,14 @@ export function CoverLetter({
                   )
                 }
               >
-                <ClipboardCopy /> Copy text
+                <ClipboardCopy aria-hidden /> Copy text
               </MenuItem>
             </MenuContent>
           </Menu>
         )}
       </div>
 
-      {needsReview && <p role="status" className="text-small text-ink-3">Unverified AI placeholders will be cleaned automatically in your download.</p>}
+      {needsReview && <p role="status" className="rounded-md border border-query/30 bg-query-soft px-3 py-2 text-small text-query">Resolve verification placeholders before downloading.</p>}
       {scan.error && <p role="alert" className="text-small text-danger">{scan.error}</p>}
 
       <Paper template={template}>
@@ -167,7 +168,7 @@ export function CoverLetter({
             onChange={(e) => setText(e.target.value)}
             disabled={writing}
             placeholder="Writing…"
-            className="min-h-[60vh] w-full resize-none bg-transparent font-[family-name:var(--paper-body)] text-[13.5px] leading-[1.65] text-paper-ink outline-none placeholder:text-paper-muted"
+            className="min-h-[60vh] w-full resize-none bg-transparent font-[family-name:var(--paper-body)] text-[13.5px] leading-[1.65] text-paper-ink placeholder:text-paper-muted"
           />
         ) : (
           <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">

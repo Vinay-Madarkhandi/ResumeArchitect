@@ -40,16 +40,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className="slug-in pointer-events-auto flex items-start gap-2.5 rounded-md border border-line bg-raised px-3.5 py-3 text-body text-ink shadow-pop"
+            className="slug-in pointer-events-auto flex items-start gap-2.5 rounded-lg border border-line-strong bg-raised px-3.5 py-3 text-body text-ink shadow-pop"
           >
             {t.tone === "error" ? (
-              <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
             ) : (
-              <CircleCheck className={cn("mt-0.5 size-4 shrink-0", t.tone === "success" ? "text-add" : "text-brass")} aria-hidden />
+              <CircleCheck className={cn("mt-0.5 size-4 shrink-0", t.tone === "success" ? "text-add" : "text-brass")} aria-hidden="true" />
             )}
             <p className="flex-1">{t.message}</p>
-            <button onClick={() => dismiss(t.id)} className="rounded-sm p-0.5 text-ink-3 hover:text-ink" aria-label="Dismiss">
-              <X className="size-3.5" />
+            <button
+              type="button"
+              onClick={() => dismiss(t.id)}
+              className="cursor-pointer rounded-sm p-1 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
+              aria-label="Dismiss"
+            >
+              <X className="size-3.5" aria-hidden="true" />
             </button>
           </div>
         ))}

@@ -48,7 +48,7 @@ export function ChangeList({
 
   if (entries.length === 0) {
     return (
-      <div className="rounded-lg border border-line px-4 py-6 text-center">
+      <div className="rounded-lg border border-line bg-sunken px-4 py-6 text-center">
         <p className="text-body font-medium text-ink">No differences from the original</p>
         <p className="mt-1 text-small text-ink-3">Everything matches the resume you started from.</p>
       </div>
@@ -73,15 +73,14 @@ export function ChangeList({
               else refs.current.delete(hunk.id);
             }}
             className={cn(
-              "relative rounded-lg border bg-panel transition-[border-color,opacity] duration-200",
-              focused ? "border-brass" : "border-line",
-              isReviewed && !focused && "opacity-60",
+              "surface-card relative transition-[background-color,border-color] duration-150",
+              focused && "border-brass! bg-raised!",
             )}
           >
             <button
               type="button"
               onClick={() => onFocus(hunk.id)}
-              className="block w-full px-3.5 pb-2 pt-3 text-left"
+              className="block w-full cursor-pointer rounded-lg px-3.5 py-3 text-left transition-colors duration-150 hover:bg-hover focus-visible:outline-offset-[-2px]"
               aria-expanded={focused}
             >
               <div className="flex flex-wrap items-center gap-1.5">
@@ -103,25 +102,29 @@ export function ChangeList({
                     {impact.points > 0 ? `+${impact.points}` : impact.points} pts
                   </span>
                 )}
-                {flags.length > 0 && (
+                {(flags.length > 0 || needsReview) && (
                   <Badge tone="query" className="ml-auto">
                     <CircleHelp aria-hidden /> Verify
                   </Badge>
                 )}
-                {isReviewed && flags.length === 0 && (
+                {isReviewed && flags.length === 0 && !needsReview && (
                   <Badge className="ml-auto">
                     <Check aria-hidden /> Kept
                   </Badge>
                 )}
               </div>
               <div className="slug-card mt-1.5 text-small leading-relaxed text-ink">
-                <Slug hunk={hunk} clamp={!focused} />
+                <Slug hunk={hunk} clamp={!focused && !needsReview} />
               </div>
             </button>
 
             {focused && (
-              <div className="slug-in flex flex-col gap-3 border-t border-line px-3.5 py-3">
-                {change?.reason && <p className="text-small text-ink-2">{change.reason}</p>}
+              <div className="flex flex-col gap-3 border-t border-line bg-sunken/60 px-3.5 py-3">
+                {needsReview ? (
+                  <p className="rounded-md bg-query-soft px-2.5 py-2 text-small text-query">
+                    Replace this placeholder with details you can verify, or revert the change.
+                  </p>
+                ) : change?.reason && <p className="text-small text-ink-2">{change.reason}</p>}
                 {impact && (impact.gained.length > 0 || impact.lost.length > 0) && (
                   <p className="text-label text-ink-3">
                     {impact.gained.length > 0 && <>Now shows {impact.gained.join(", ")}. </>}
@@ -146,7 +149,7 @@ export function ChangeList({
                     {f.message}
                   </p>
                 ))}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {!isReviewed && (
                     <Button size="sm" variant="primary" onClick={() => onKeep(hunk.id)}>
                       <Check aria-hidden /> Keep

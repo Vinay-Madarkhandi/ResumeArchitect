@@ -32,15 +32,17 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <>
-        <MailCheck className="mb-5 size-7 text-brass" aria-hidden />
+      <div>
+        <span className="mb-5 inline-flex size-10 items-center justify-center rounded-lg border border-brass/30 bg-brass-soft text-brass">
+          <MailCheck className="size-5" aria-hidden="true" />
+        </span>
         <AuthHeading title="Check your email">
-          If an account exists for <span className="text-ink">{email}</span>, a reset link is on its way.
+          If an account exists for <span className="font-medium text-ink">{email}</span>, a reset link is on its way.
         </AuthHeading>
-        <Link href="/sign-in" className="text-small text-brass hover:underline">
+        <Link href="/sign-in" className="cursor-pointer text-small font-medium text-brass hover:underline">
           Back to sign in
         </Link>
-      </>
+      </div>
     );
   }
 
@@ -49,16 +51,31 @@ export default function ForgotPasswordPage() {
       <AuthHeading title="Reset your password">We&rsquo;ll email you a link to choose a new one.</AuthHeading>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate data-hydrated={hydrated || undefined}>
         <Field label="Email">
-          {(p) => <Input {...p} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          )}
         </Field>
         <FormError>{error}</FormError>
         <Button type="submit" variant="primary" size="lg" loading={pending} className="mt-1 w-full">
           Send reset link
         </Button>
       </form>
-      <Link href="/sign-in" className="mt-6 inline-block text-small text-ink-2 hover:text-ink">
-        Back to sign in
-      </Link>
+      <div className="mt-6 border-t border-line pt-5">
+        <Link
+          href="/sign-in"
+          className="cursor-pointer text-small text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+        >
+          Back to sign in
+        </Link>
+      </div>
     </>
   );
 }

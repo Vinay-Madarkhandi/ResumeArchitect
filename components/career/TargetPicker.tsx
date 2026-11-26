@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { BookmarkCheck, Briefcase, FileCode, MinusCircle } from "lucide-react";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import type { TargetInput } from "@/lib/schemas/career";
@@ -20,10 +21,10 @@ export interface ApplicationOption {
 }
 
 const LABELS: Record<TargetKind, { label: string; icon: React.ReactNode }> = {
-  none: { label: "No target", icon: <MinusCircle className="size-3.5" /> },
-  application: { label: "Saved application", icon: <BookmarkCheck className="size-3.5" /> },
-  posting: { label: "Paste a job post", icon: <FileCode className="size-3.5" /> },
-  role: { label: "Role title", icon: <Briefcase className="size-3.5" /> },
+  none: { label: "No target", icon: <MinusCircle className="size-4 shrink-0" aria-hidden="true" /> },
+  application: { label: "Saved application", icon: <BookmarkCheck className="size-4 shrink-0" aria-hidden="true" /> },
+  posting: { label: "Paste a job post", icon: <FileCode className="size-4 shrink-0" aria-hidden="true" /> },
+  role: { label: "Role title", icon: <Briefcase className="size-4 shrink-0" aria-hidden="true" /> },
 };
 
 const NEEDS_KEY: TargetKind[] = ["posting", "role"];
@@ -61,18 +62,19 @@ export function TargetPicker({
   value: TargetDraft;
   onChange: (next: TargetDraft) => void;
 }) {
+  const group = useId();
   const disabled = (kind: TargetKind) =>
     (kind === "application" && applications.length === 0) || (!hasKey && NEEDS_KEY.includes(kind));
 
   return (
-    <fieldset className="flex flex-col gap-3.5">
-      <legend className="text-small font-medium text-ink-2">Target context</legend>
-      <div className="inline-flex w-full flex-wrap gap-1 rounded-lg border border-line bg-sunken p-1 sm:w-fit">
+    <fieldset className="flex min-w-0 flex-col gap-4">
+      <legend className="mb-3 text-title font-semibold tracking-[-0.015em] text-ink">Target role</legend>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 rounded-lg border border-line bg-sunken p-1">
         {kinds.map((kind) => (
-          <label key={kind} className="relative flex-1 sm:flex-initial">
+          <label key={kind} className="relative min-w-0">
             <input
               type="radio"
-              name="target-kind"
+              name={group}
               value={kind}
               checked={value.kind === kind}
               disabled={disabled(kind)}
@@ -81,9 +83,9 @@ export function TargetPicker({
             />
             <span
               className={cn(
-                "flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-small font-medium text-ink-3 transition-all hover:text-ink",
-                "peer-checked:bg-raised peer-checked:text-ink peer-checked:shadow-xs",
-                "peer-focus-visible:outline-2 peer-focus-visible:outline-brass peer-disabled:cursor-default peer-disabled:opacity-40",
+                "flex h-full min-h-11 cursor-pointer items-center gap-2 rounded-md border border-transparent px-2 text-small font-medium text-ink-2 transition-[background-color,border-color,color] duration-150 peer-hover:text-ink sm:min-h-9",
+                "peer-checked:border-line-strong peer-checked:bg-raised peer-checked:text-ink peer-checked:[&_svg]:text-brass",
+                "peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--focus)] peer-disabled:cursor-default peer-disabled:opacity-40",
               )}
             >
               {LABELS[kind].icon}
@@ -94,9 +96,9 @@ export function TargetPicker({
       </div>
 
       {value.kind === "application" && (
-        <Field label="Saved application" hint="Uses the tailored resume and requirements from your saved tracker.">
+        <Field label="Application" hint="Uses the tailored resume and job requirements for this application.">
           {(props) => (
-            <Select {...props} value={value.resumeId} onChange={(e) => onChange({ ...value, resumeId: e.target.value })}>
+            <Select {...props} className="min-h-11 sm:min-h-9" value={value.resumeId} onChange={(e) => onChange({ ...value, resumeId: e.target.value })}>
               {applications.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.label}
@@ -107,7 +109,7 @@ export function TargetPicker({
         </Field>
       )}
       {value.kind === "posting" && (
-        <Field label="Job description post" hint="Paste the responsibilities, requirements, and tech stack details.">
+        <Field label="Job post" hint="Include the responsibilities and qualifications.">
           {(props) => (
             <Textarea
               {...props}
@@ -121,12 +123,13 @@ export function TargetPicker({
         </Field>
       )}
       {value.kind === "role" && (
-        <Field label="Role title" hint="Uses industry standard criteria for this role.">
+        <Field label="Role" hint="Uses typical requirements for this role.">
           {(props) => (
             <Input
               {...props}
               value={value.role}
-              placeholder="e.g. Staff Full Stack Engineer"
+              className="min-h-11 sm:min-h-9"
+              placeholder="e.g. Staff Software Engineer"
               onChange={(e) => onChange({ ...value, role: e.target.value })}
             />
           )}

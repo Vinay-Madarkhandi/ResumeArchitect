@@ -39,30 +39,30 @@ export function ResumeActions({ id, title, deletable = true }: { id: string; tit
     <>
       <Menu>
         <MenuTrigger
-          className="rounded-md p-1.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink"
+          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink"
           aria-label={`Actions for ${title}`}
         >
-          <MoreHorizontal className="size-4" />
+          <MoreHorizontal className="size-4" aria-hidden="true" />
         </MenuTrigger>
         <MenuContent>
           <MenuItem onSelect={() => download(`/api/resumes/${id}/export?format=pdf`)}>
-            <Download /> Download PDF
+            <Download aria-hidden="true" /> Download PDF
           </MenuItem>
           <MenuItem onSelect={() => download(`/api/resumes/${id}/export?format=docx`)}>
-            <FileText /> Download Word
+            <FileText aria-hidden="true" /> Download Word
           </MenuItem>
           <MenuSeparator />
           <MenuItem onSelect={() => setDialog("rename")}>
-            <Pencil /> Rename
+            <Pencil aria-hidden="true" /> Rename
           </MenuItem>
           <MenuItem onSelect={() => act(() => duplicateResume(id), "Copy created.")}>
-            <Copy /> Duplicate
+            <Copy aria-hidden="true" /> Duplicate
           </MenuItem>
           {deletable && (
             <>
               <MenuSeparator />
               <MenuItem danger onSelect={() => setDialog("delete")}>
-                <Trash2 /> Delete
+                <Trash2 aria-hidden="true" /> Delete
               </MenuItem>
             </>
           )}

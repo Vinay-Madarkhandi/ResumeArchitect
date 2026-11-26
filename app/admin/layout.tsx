@@ -10,14 +10,14 @@ export const metadata: Metadata = { title: "Administration", robots: { index: fa
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireAdmin();
   return (
-    <>
+    <div className="min-h-dvh bg-ground text-ink">
       <RefreshSession />
       <AppHeader email={user.email} admin />
       <AnnouncementBanner />
       <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
         <AdminNav />
-        <main className="pt-6 pb-16">{children}</main>
+        <main className="pb-16 pt-6">{children}</main>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 /*
- * ResumeArchitect: the compositor's room.
- * Dark (default): lead graphite ground, bone text, one brass accent.
- * Light: the same press in daylight. Diff inks are vermilion (removed,
- * struck) and verdigris (added, underlined); blue pencil marks a query the
- * user must verify. Meaning is always carried by line form as well as hue.
- * See .impeccable/surfaces/ for the direction contract and DESIGN.md.
+ * ResumeArchitect: The Editorial Proofroom & Atelier.
+ * Dark (default): deep inkwell graphite ground, bone text, burnished brass accent.
+ * Light: warm architectural vellum in daylight with WCAG-AA deep ochre brass.
+ * Diff inks are vermilion (removed, struck) and verdigris (added, underlined);
+ * blue pencil marks a query the user must verify. Meaning is always carried by
+ * line form as well as hue.
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -14,22 +14,22 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --ground: #0c0e12;
-  --sunken: #08090b;
-  --panel: #12151b;
-  --raised: #181c24;
-  --hover: #222733;
-  --line: #262c38;
-  --line-strong: #373f50;
+  --ground: #090b0f;
+  --sunken: #050608;
+  --panel: #10131a;
+  --raised: #161a23;
+  --hover: #1d222e;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
 
-  --ink: #f3f5f8;
-  --ink-2: #9da7b8;
-  --ink-3: #647087;
+  --ink: #f4f5f7;
+  --ink-2: #a4adbd;
+  --ink-3: #747f94;
 
-  --brass: #f59e0b;
+  --brass: #f5a524;
   --brass-strong: #fbbf24;
-  --brass-soft: rgba(245, 158, 11, 0.12);
-  --on-brass: #0b0c0e;
+  --brass-soft: rgba(245, 165, 36, 0.13);
+  --on-brass: #090b0f;
 
   --add: #10b981;
   --add-soft: rgba(16, 185, 129, 0.14);
@@ -44,47 +44,62 @@
   --paper-ink: #111315;
   --paper-muted: #525866;
   --paper-rule: #e5e2da;
-  --paper-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 20px 40px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --paper-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.35),
+    0 24px 48px -12px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
 
-  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
-  --focus: #f59e0b;
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-pop:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 40px -10px rgba(0, 0, 0, 0.72),
+    0 4px 10px -2px rgba(0, 0, 0, 0.45);
+  --focus: #f5a524;
+  --header-height: 3.5rem;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --ground: #f8fafc;
-  --sunken: #f1f5f9;
+  --ground: #f6f5f0;
+  --sunken: #edeae2;
   --panel: #ffffff;
   --raised: #ffffff;
-  --hover: #f1f5f9;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
+  --hover: #f2efe8;
+  --line: #e2ddd2;
+  --line-strong: #c8c1b4;
 
-  --ink: #0f172a;
-  --ink-2: #475569;
-  --ink-3: #64748b;
+  --ink: #111317;
+  --ink-2: #474d59;
+  --ink-3: #626875;
 
-  --brass: #d97706;
-  --brass-strong: #b45309;
-  --brass-soft: rgba(217, 119, 6, 0.12);
+  --brass: #b45309;
+  --brass-strong: #92400e;
+  --brass-soft: rgba(180, 83, 9, 0.1);
   --on-brass: #ffffff;
 
-  --add: #059669;
-  --add-soft: rgba(5, 150, 105, 0.14);
-  --del: #e11d48;
-  --del-soft: rgba(225, 29, 72, 0.14);
-  --query: #0284c7;
-  --query-soft: rgba(2, 132, 199, 0.14);
+  --add: #047857;
+  --add-soft: rgba(4, 120, 87, 0.11);
+  --del: #be123c;
+  --del-soft: rgba(190, 18, 60, 0.1);
+  --query: #0369a1;
+  --query-soft: rgba(3, 105, 161, 0.1);
   --danger: #dc2626;
 
   --paper: #ffffff;
   --paper-ink: #0f172a;
   --paper-muted: #475569;
   --paper-rule: #e2e8f0;
-  --paper-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --paper-shadow:
+    0 4px 8px -2px rgba(17, 19, 23, 0.08),
+    0 20px 32px -8px rgba(17, 19, 23, 0.08),
+    0 0 0 1px rgba(17, 19, 23, 0.07);
 
-  --shadow-pop: 0 12px 32px -10px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.08);
-  --focus: #d97706;
+  --card-shadow: 0 1px 2px rgba(17, 19, 23, 0.04), 0 4px 12px -4px rgba(17, 19, 23, 0.05);
+  --shadow-pop:
+    0 16px 36px -8px rgba(17, 19, 23, 0.16),
+    0 4px 10px -2px rgba(17, 19, 23, 0.08);
+  --focus: #b45309;
+  --header-height: 3.5rem;
 }
 
 @theme inline {
@@ -120,24 +135,25 @@
   --font-paper-serif: var(--font-source-serif), "Times New Roman", Times, Georgia, serif;
   --font-paper-sans: var(--font-hanken), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, ui-sans-serif, sans-serif;
 
-  /* Six-step UI scale; rank comes from weight before size. */
+  /* Six-step UI scale; rank comes from weight and contrast before size. */
   --text-label: 0.75rem;
   --text-label--line-height: 1rem;
   --text-small: 0.8125rem;
   --text-small--line-height: 1.25rem;
   --text-body: 0.875rem;
-  --text-body--line-height: 1.375rem;
+  --text-body--line-height: 1.425rem;
   --text-lead: 1rem;
   --text-lead--line-height: 1.5rem;
   --text-title: 1.25rem;
   --text-title--line-height: 1.75rem;
   --text-page: 1.75rem;
-  --text-page--line-height: 2.125rem;
+  --text-page--line-height: 2.15rem;
 
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-md: 7px;
+  --radius-lg: 12px;
 
+  --shadow-card: var(--card-shadow);
   --shadow-pop: var(--shadow-pop);
   --shadow-paper: var(--paper-shadow);
 
@@ -145,50 +161,63 @@
 }
 
 @layer base {
-html {
-  background: var(--ground);
-  color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
+  html {
+    background: var(--ground);
+    color: var(--ink);
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
 
-body {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.375rem;
-  font-feature-settings: "ss01", "cv11";
-}
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.425rem;
+    font-feature-settings: "ss01", "cv11";
+  }
 
-::selection {
-  background: var(--brass-soft);
-  color: var(--ink);
-}
+  ::selection {
+    background: var(--brass-soft);
+    color: var(--ink);
+  }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
 
-input,
-textarea {
-  caret-color: var(--brass);
-}
+  input,
+  textarea {
+    caret-color: var(--brass);
+  }
 
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
+  button,
+  [role="button"],
+  summary,
+  select {
+    cursor: pointer;
+  }
 
-a {
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -198,7 +227,38 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial Atelier Surface Utilities                                */
+/* ------------------------------------------------------------------ */
+
+.surface-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+}
+
+.surface-elevated {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+}
+
+.atelier-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.atelier-dots {
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -337,7 +397,7 @@ a {
   min-height: 100%;
 }
 
-/* Sejda PDF Canvas: interactive block outline on hover & focus */
+/* Direct canvas: interactive block outline on hover & focus */
 .paper .ProseMirror > * {
   position: relative;
   border-radius: 3px;
@@ -348,7 +408,7 @@ a {
 }
 
 .paper .ProseMirror > *:hover {
-  outline: 1.5px dashed rgba(217, 119, 6, 0.6);
+  outline: 1.5px dashed rgba(217, 119, 6, 0.58);
   outline-offset: 3px;
   background-color: rgba(217, 119, 6, 0.03);
 }
@@ -358,7 +418,6 @@ a {
   outline-offset: 3px;
   background-color: transparent;
 }
-
 
 .paper .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -403,18 +462,18 @@ a {
 }
 
 .paper .mark-del {
-  color: #e11d48;
-  background: rgba(225, 29, 72, 0.14);
+  color: #be123c;
+  background: rgba(190, 18, 60, 0.12);
 }
 
 .paper .mark-add {
-  color: #059669;
-  background: rgba(5, 150, 105, 0.16);
+  color: #047857;
+  background: rgba(4, 120, 87, 0.14);
 }
 
 /* Ask-AI pending selection */
 .ai-pending {
-  background: rgba(245, 158, 11, 0.3);
+  background: rgba(245, 165, 36, 0.28);
   border-radius: 2px;
 }
 
@@ -451,7 +510,18 @@ a {
 /* Composing-stick progress: a slug slides into place. */
 @keyframes slug-in {
   from {
-    transform: translateX(-12px);
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateY(4px);
     opacity: 0;
   }
   to {
@@ -470,7 +540,11 @@ a {
 }
 
 .slug-in {
-  animation: slug-in 280ms var(--ease-out-expo) both;
+  animation: slug-in 260ms var(--ease-out-expo) both;
+}
+
+.panel-in {
+  animation: panel-in 240ms var(--ease-out-expo) both;
 }
 
 .working-rule {
@@ -480,7 +554,7 @@ a {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--panel), var(--raised), var(--panel));
+  background: linear-gradient(90deg, var(--panel), var(--hover), var(--panel));
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
   border-radius: var(--radius-sm);

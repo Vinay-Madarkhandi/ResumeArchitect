@@ -36,15 +36,18 @@ export function SignUpForm() {
 
   if (checkEmail) {
     return (
-      <>
-        <MailCheck className="mb-5 size-7 text-brass" aria-hidden />
+      <div>
+        <span className="mb-5 inline-flex size-10 items-center justify-center rounded-lg border border-brass/30 bg-brass-soft text-brass">
+          <MailCheck className="size-5" aria-hidden="true" />
+        </span>
         <AuthHeading title="Check your email">
-          If you can register with <span className="text-ink">{email}</span>, a confirmation link is on its way.
+          If you can register with <span className="font-medium text-ink">{email}</span>, a confirmation link is on its
+          way.
         </AuthHeading>
-        <Link href="/sign-in" className="text-small text-brass hover:underline">
+        <Link href="/sign-in" className="cursor-pointer text-small font-medium text-brass hover:underline">
           Back to sign in
         </Link>
-      </>
+      </div>
     );
   }
 
@@ -55,11 +58,28 @@ export function SignUpForm() {
       </AuthHeading>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate data-hydrated={hydrated || undefined}>
         <Field label="Email">
-          {(p) => <Input {...p} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          )}
         </Field>
         <Field label="Password" hint="At least 10 characters.">
           {(p) => (
-            <Input {...p} type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input
+              {...p}
+              type="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           )}
         </Field>
         <FormError>{error}</FormError>
@@ -67,9 +87,9 @@ export function SignUpForm() {
           Create account
         </Button>
       </form>
-      <p className="mt-6 text-small text-ink-2">
+      <p className="mt-6 border-t border-line pt-5 text-small text-ink-2">
         Already have an account?{" "}
-        <Link href="/sign-in" className="text-brass hover:underline">
+        <Link href="/sign-in" className="cursor-pointer font-medium text-brass hover:underline">
           Sign in
         </Link>
       </p>

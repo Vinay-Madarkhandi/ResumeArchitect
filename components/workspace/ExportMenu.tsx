@@ -44,6 +44,7 @@ export function ExportMenu({
   const needsReview = hasUnverifiedClaim(documentText(doc));
 
   async function download(format: Format) {
+    if (needsReview) return;
     setBusy(format);
     try {
       await flush().catch(() => toast("Couldn't save first, but your download includes every edit on screen.", "info"));
@@ -89,31 +90,31 @@ export function ExportMenu({
           {!busy && <ChevronDown aria-hidden />}
         </Button>
       </MenuTrigger>
-      <MenuContent>
-        {needsReview && <p className="max-w-64 px-2 py-1.5 text-label text-ink-3">Unverified AI placeholders are cleaned automatically in your download.</p>}
+      <MenuContent className="surface-elevated max-w-[calc(100vw-1.5rem)] [&_[role=menuitem]]:min-h-11 lg:[&_[role=menuitem]]:min-h-9">
+        {needsReview && <p className="mb-1 max-w-64 rounded-md bg-query-soft px-2.5 py-2 text-small text-query">Resolve verification placeholders before downloading.</p>}
         {keepsWordDesign && (
           <>
             <MenuLabel>Your design</MenuLabel>
-            <MenuItem onSelect={() => void download("design")}>
-              <FileCheck /> Word, your original file
+            <MenuItem disabled={needsReview} onSelect={() => void download("design")}>
+              <FileCheck aria-hidden /> Word, your original file
             </MenuItem>
             <p className="max-w-64 px-2 pb-1.5 text-label text-ink-3">
-              Same fonts and layout, new wording. Save as PDF from Word to keep it exact.
+              <span>Same fonts and layout, new wording.</span> Save as PDF from Word to keep it exact.
               {lengthChange > 0.04 && ` The text is ${Math.round(lengthChange * 100)}% longer than your original, so check it still fits the page.`}
             </p>
             <MenuSeparator />
           </>
         )}
         <MenuLabel>{keepsWordDesign ? "In this template" : "Exactly what\u2019s on screen"}</MenuLabel>
-        <MenuItem onSelect={() => void download("pdf")}>
-          <Download /> PDF
+        <MenuItem disabled={needsReview} onSelect={() => void download("pdf")}>
+          <Download aria-hidden /> PDF
         </MenuItem>
-        <MenuItem onSelect={() => void download("docx")}>
-          <FileText /> Word (.docx)
+        <MenuItem disabled={needsReview} onSelect={() => void download("docx")}>
+          <FileText aria-hidden /> Word (.docx)
         </MenuItem>
         <MenuSeparator />
         <MenuItem onSelect={() => void copy()}>
-          <ClipboardCopy /> Copy as plain text
+          <ClipboardCopy aria-hidden /> Copy as plain text
         </MenuItem>
       </MenuContent>
     </Menu>

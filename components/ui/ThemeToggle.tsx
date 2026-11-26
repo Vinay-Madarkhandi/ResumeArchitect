@@ -27,13 +27,14 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
         } catch {}
       }}
       className={cn(
-        "inline-flex items-center gap-2 rounded-md p-2 text-ink-3 transition-colors hover:bg-hover hover:text-ink",
+        "inline-flex size-8 cursor-pointer items-center justify-center gap-2 rounded-md text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink",
+        withLabel && "size-auto px-3 py-1.5",
         className,
       )}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
     >
-      {theme === "dark" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
+      {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
       {withLabel && <span className="text-body">{theme === "dark" ? "Light theme" : "Dark theme"}</span>}
     </button>
   );

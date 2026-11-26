@@ -43,11 +43,22 @@ export function SignInLinkForm({ token }: { token: string }) {
       <form onSubmit={submit} className="flex flex-col gap-4" data-hydrated={hydrated || undefined}>
         {needsCode && (
           <Field label="Authenticator or recovery code">
-            {(p) => <Input {...p} autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                autoComplete="one-time-code"
+                className="font-mono"
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            )}
           </Field>
         )}
         <FormError>{error}</FormError>
-        <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">Sign in</Button>
+        <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">
+          Sign in
+        </Button>
       </form>
     </>
   );

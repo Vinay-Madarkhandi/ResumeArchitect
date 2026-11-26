@@ -101,34 +101,38 @@ export function BulletBank({
         <label className="relative block">
           <span className="sr-only">Filter bullets</span>
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" aria-hidden />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter by word or role" className="h-8 pl-8 text-small" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter by word or role" className="h-11 pl-8 text-small lg:h-9" />
         </label>
       )}
       {entries.length === 0 && <p className="text-small text-ink-3">No bullet points yet. Bullets you write in any resume collect here.</p>}
       {groupByRole(shown).map(([label, group]) => (
         <div key={label} className="flex flex-col gap-1.5">
-          <h3 className="text-label font-medium text-ink-3">{label}</h3>
+          <h3 className="border-b border-line pb-2 text-small font-semibold text-ink-2">{label}</h3>
           <ul className="flex flex-col gap-1">
             {group.map((entry) => {
               const on = included.has(entry.key);
               return (
-                <li key={entry.key} className="group flex items-start gap-2 rounded-md px-1.5 py-1 hover:bg-hover">
-                  <input
-                    type="checkbox"
-                    checked={on}
-                    disabled={busy === entry.key}
-                    onChange={() => void toggle(entry)}
-                    aria-label={`Use in this resume: ${plain(entry.markdown)}`}
-                    className="mt-[3px] size-3.5 shrink-0 accent-brass"
-                  />
-                  <span className={on ? "text-small text-ink" : "text-small text-ink-3"}>
-                    <Inline nodes={parseInline(entry.markdown)} />
-                  </span>
+                <li key={entry.key} className="flex items-start gap-1 rounded-md hover:bg-hover">
+                  <div className="flex min-w-0 flex-1 items-start gap-2 py-1">
+                    <label className="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-md focus-within:bg-hover lg:size-9">
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        disabled={busy === entry.key}
+                        onChange={() => void toggle(entry)}
+                        aria-label={`Use in this resume: ${plain(entry.markdown)}`}
+                        className="size-4 cursor-pointer accent-brass"
+                      />
+                    </label>
+                    <span className={on ? "pt-1.5 text-small text-ink" : "pt-1.5 text-small text-ink-2"}>
+                      <Inline nodes={parseInline(entry.markdown)} />
+                    </span>
+                  </div>
                   {!on && entry.id && (
                     <button
                       type="button"
                       onClick={() => void forget(entry as SavedBullet)}
-                      className="ml-auto shrink-0 rounded p-0.5 text-ink-3 opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
+                      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-ink-2 transition-colors duration-150 hover:bg-sunken hover:text-ink lg:size-9"
                       aria-label={`Remove from history: ${plain(entry.markdown)}`}
                       title="Remove from history"
                     >

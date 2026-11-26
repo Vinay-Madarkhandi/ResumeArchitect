@@ -77,17 +77,19 @@ export function GeminiKeyCard({
   }
 
   return (
-    <section className="rounded-lg border border-line bg-panel">
-      <div className="flex items-start gap-3 border-b border-line px-5 py-4">
-        <KeyRound className="mt-0.5 size-4 text-brass" aria-hidden />
-        <div className="flex-1">
+    <section className="surface-card max-w-2xl overflow-hidden">
+      <div className="flex items-start gap-3.5 border-b border-line px-5 py-4">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-sunken text-brass">
+          <KeyRound className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lead font-semibold text-ink">Gemini API key</h2>
             {status === "valid" && <Badge tone="add">Connected</Badge>}
             {status === "invalid" && <Badge tone="del">Rejected by Google</Badge>}
             {status === "not_configured" && <Badge>Not connected</Badge>}
           </div>
-          <p className="mt-1 text-small text-ink-2">
+          <p className="mt-1 text-small leading-relaxed text-ink-2">
             Every AI step runs on your key with Gemini 2.5 Flash. It&rsquo;s encrypted at rest and never shown again.
           </p>
         </div>
@@ -96,10 +98,13 @@ export function GeminiKeyCard({
       <div className="px-5 py-4">
         {!editing && last4 ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-body text-ink-2 tabular" aria-label={`Key ending in ${last4}`}>
-              ••••&thinsp;••••&thinsp;••••&thinsp;<span className="text-ink">{last4}</span>
+            <p
+              className="rounded-md border border-line bg-sunken px-3 py-1.5 font-mono text-body text-ink-2 tabular"
+              aria-label={`Key ending in ${last4}`}
+            >
+              ••••&thinsp;••••&thinsp;••••&thinsp;<span className="font-medium text-ink">{last4}</span>
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={test} loading={busy === "test"}>
                 Test
               </Button>
@@ -125,7 +130,7 @@ export function GeminiKeyCard({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-brass hover:underline"
                   >
-                    Google AI Studio <ExternalLink className="size-3" aria-hidden />
+                    Google AI Studio <ExternalLink className="size-3" aria-hidden="true" />
                   </a>
                   . It starts with &ldquo;AIza&rdquo;.
                 </>
@@ -144,7 +149,7 @@ export function GeminiKeyCard({
                 />
               )}
             </Field>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button type="submit" variant="primary" loading={busy === "save"}>
                 {busy === "save" ? "Checking with Google…" : "Connect key"}
               </Button>
@@ -161,7 +166,7 @@ export function GeminiKeyCard({
               )}
             </div>
             <p className="flex items-center gap-1.5 text-label text-ink-3">
-              <ShieldCheck className="size-3.5" aria-hidden /> Sent once over HTTPS, stored with AES-256-GCM.
+              <ShieldCheck className="size-3.5 text-add" aria-hidden="true" /> Sent once over HTTPS, stored with AES-256-GCM.
             </p>
           </form>
         )}
